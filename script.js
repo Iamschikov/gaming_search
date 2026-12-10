@@ -116,12 +116,9 @@ form.addEventListener("submit", (e) => {
 
 // ===== ФИЛЬТРЫ =====
 
-// Фильтр по жанру
 filterGenre.addEventListener("change", renderLibrary);
 
-// Ползунки оценки — обновляем значения и перерисовываем
 filterRatingMin.addEventListener("input", () => {
-  // Не даём минимуму стать больше максимума
   if (Number(filterRatingMin.value) > Number(filterRatingMax.value)) {
     filterRatingMin.value = filterRatingMax.value;
   }
@@ -130,7 +127,6 @@ filterRatingMin.addEventListener("input", () => {
 });
 
 filterRatingMax.addEventListener("input", () => {
-  // Не даём максимуму стать меньше минимума
   if (Number(filterRatingMax.value) < Number(filterRatingMin.value)) {
     filterRatingMax.value = filterRatingMin.value;
   }
@@ -138,10 +134,8 @@ filterRatingMax.addEventListener("input", () => {
   renderLibrary();
 });
 
-// Избранное
 filterFav.addEventListener("change", renderLibrary);
 
-// Фильтры других вкладок
 filterDealsGenre.addEventListener("change", renderDeals);
 filterWishGenre.addEventListener("change", renderWishlist);
 
@@ -288,7 +282,11 @@ function renderLibrary() {
     
     const safeTitle = document.createElement("div");
     safeTitle.textContent = game.title;
-    const safeReview = game.review ? `<div class="card-review">"${game.review}"</div>` : "";
+    
+    // Отзыв с title для подсказки при наведении
+    const safeReview = game.review 
+      ? `<div class="card-review" title="${game.review.replace(/"/g, '&quot;')}">"${game.review}"</div>` 
+      : "";
 
     li.innerHTML = `
       <h3 title="${safeTitle.textContent}">${safeTitle.innerHTML}</h3>
@@ -394,9 +392,8 @@ function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games))
 function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
 
 // ===== СТАРТ =====
-// ВАЖНО: рендерим все списки сразу, чтобы данные из localStorage появились без дёрганья фильтров
 
 renderLibrary();
-renderWishlist();   // ← это было пропущено раньше
-renderDeals();      // ← на случай, если deals уже есть (пока нет, но на будущее)
+renderWishlist();
+renderDeals();
 updateStats();
