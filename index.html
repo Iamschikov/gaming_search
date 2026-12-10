@@ -8,64 +8,85 @@
 </head>
 <body>
 
-<!-- Шапка сайта с названием -->
+<!-- Шапка сайта -->
 <header class="site-header">
-  <h1>Пиксельный штаб</h1>
-  <p>Учебная панель управления школьным киберклубом</p>
+  <div class="header-content">
+    <h1>Пиксельный штаб</h1>
+    <p>Учебная панель управления школьным киберклубом</p>
+  </div>
+  <button type="button" id="theme-toggle" class="btn-theme">🌙 Тёмная тема</button>
 </header>
 
-<main>
-  <!-- Секция со статистикой клуба -->
-  <section class="summary" aria-labelledby="heading-summary">
-    <h2 id="heading-summary">Сводка</h2>
-    <div class="grid-cards">
-      <div class="card-stat">Игр: <span id="stat-games">0</span></div>
-      <div class="card-stat">Часов: <span id="stat-hours">0</span></div>
-      <div class="card-stat">Рейтинг: <span id="stat-score">0</span></div>
-    </div>
-  </section>
+<main class="main-grid">
+  <!-- Левая колонка: Форма и Списки -->
+  <div class="content-column">
+    
+    <!-- Форма добавления -->
+    <section class="add-game" aria-labelledby="heading-add">
+      <h2 id="heading-add">Новая игра</h2>
+      <form class="game-form">
+        <label for="input-name">Название игры</label>
+        <input type="text" id="input-name" aria-describedby="input-error" required>
+        <span id="input-error" class="error-text" aria-live="polite"></span>
 
-  <!-- Форма для добавления новой игры -->
-  <section class="add-game" aria-labelledby="heading-add">
-    <h2 id="heading-add">Новая игра</h2>
-    <form class="game-form">
-      <label for="input-name">Название игры</label>
-      <input type="text" id="input-name" aria-describedby="input-error" required>
-      <span id="input-error" class="error-text" aria-live="polite"></span>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-hours">Часы</label>
+            <input type="number" id="input-hours" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="input-score">Оценка (1-10)</label>
+            <input type="number" id="input-score" min="1" max="10" required>
+          </div>
+        </div>
 
-      <label for="input-hours">Часы</label>
-      <input type="number" id="input-hours" min="0" required>
+        <button type="submit" class="btn-add">Добавить в библиотеку</button>
+      </form>
+    </section>
 
-      <label for="input-score">Оценка</label>
-      <input type="number" id="input-score" min="1" max="10" required>
+    <!-- Список библиотеки -->
+    <section class="library" aria-labelledby="heading-lib">
+      <h2 id="heading-lib">Моя библиотека</h2>
+      <ul class="list" id="list"></ul>
+    </section>
 
-      <button type="submit" class="btn-add">Добавить</button>
-    </form>
-  </section>
+    <!-- Список скидок -->
+    <section class="discounts" aria-labelledby="heading-disc">
+      <h2 id="heading-disc">Скидки магазинов</h2>
+      <button type="button" class="btn-load" id="btn-load">Загрузить актуальные скидки</button>
+      
+      <div class="deals-state" id="deals-state" data-state="idle">
+        <p class="state-idle">Нажми кнопку выше, чтобы увидеть предложения.</p>
+        <p class="state-loading">Ищем лучшие цены…</p>
+        <p class="state-error">Не удалось загрузить данные. Показана копия.</p>
+        <p class="state-empty">Скидок сейчас нет.</p>
+      </div>
+      <ul class="list deals-list" id="list2"></ul>
+    </section>
+  </div>
 
-  <!-- Список всех игр (заполняется скриптом) -->
-  <section class="library" aria-labelledby="heading-lib">
-    <h2 id="heading-lib">Библиотека</h2>
-    <ul class="list" id="list"></ul>
-  </section>
-
-  <!-- Секция скидок с четырьмя состояниями -->
-  <section class="discounts" aria-labelledby="heading-disc">
-    <h2 id="heading-disc">Скидки</h2>
-    <button type="button" class="btn-load" id="btn-load">Загрузить скидки</button>
-    <div class="deals-state" id="deals-state" data-state="idle">
-      <p class="state-idle">Нажми кнопку, чтобы загрузить актуальные скидки.</p>
-      <p class="state-loading">Загружаем скидки…</p>
-      <p class="state-error">Не удалось загрузить скидки. Показаны данные из копии.</p>
-      <p class="state-empty">Скидок сейчас нет.</p>
-    </div>
-    <ul class="list" id="list2"></ul>
-  </section>
+  <!-- Правая колонка: Сводка (Сайдбар) -->
+  <aside class="sidebar">
+    <section class="summary-card" aria-labelledby="heading-summary">
+      <h2 id="heading-summary">Статистика клуба</h2>
+      <div class="stat-item">
+        <span class="stat-label">Всего игр</span>
+        <span class="stat-value" id="stat-games">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Времени в игре</span>
+        <span class="stat-value" id="stat-hours">0 ч.</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Средний рейтинг</span>
+        <span class="stat-value" id="stat-score">0/10</span>
+      </div>
+    </section>
+  </aside>
 </main>
 
-<!-- Подвал с информацией об авторе -->
 <footer class="site-footer">
-  <p>Проект ученика 10–11 класса. Только HTML, CSS и JS.</p>
+  <p>Проект ученика 10–11 класса. HTML, CSS, JS.</p>
 </footer>
 
 <script src="script.js"></script>
