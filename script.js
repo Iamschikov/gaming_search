@@ -1,218 +1,354 @@
-// ===== ДАННЫЕ =====
-
-const games = [
-  { id: "g1", title: "Северная экспедиция", hours: 12, score: 8 },
-  { id: "g2", title: "Космический рейнджер", hours: 45, score: 9 },
-  { id: "g3", title: "Подземелье теней", hours: 7, score: 6 }
-];
-
-let deals = [];
-
-// API CheapShark
-const API_URL = "https://www.cheapshark.com/api/1.0/deals?pageSize=12";
-
-const FALLBACK_DEALS = [
-  { id: "f1", title: "Cyberpunk 2077", discount: 50, salePrice: "29.99", thumb: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_231x87.jpg" },
-  { id: "f2", title: "The Witcher 3", discount: 80, salePrice: "9.99", thumb: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/292030/capsule_231x87.jpg" }
-];
-
-// ===== СЕЛЕКТОРЫ =====
-
-const list = document.querySelector("#list");
-const list2 = document.querySelector("#list2");
-const form = document.querySelector(".game-form");
-const errorBox = document.querySelector("#input-error");
-const dealsState = document.querySelector("#deals-state");
-const btnLoad = document.querySelector("#btn-load");
-const themeToggle = document.querySelector("#theme-toggle");
-
-// ===== ТЕМЫ =====
-
-// Проверяем сохраненную тему или настройки системы
-const savedTheme = localStorage.getItem("theme");
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-if (savedTheme === "dark" || (!savedTheme && systemDark)) {
-  document.body.classList.add("dark-theme");
-  themeToggle.textContent = "☀️ Светлая тема";
+/* === ПЕРЕМЕННЫЕ И ТЕМЫ === */
+:root {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --ink: #212529;
+  --muted: #6c757d;
+  --border: #dee2e6;
+  --accent: #0d6efd;
+  --accent-hover: #0b5ed7;
+  --danger: #dc3545;
+  --success: #198754;
+  --radius: 6px;
+  --gap: 16px;
+  --shadow: 0 2px 4px rgba(0,0,0,0.05);
+  --transition: all 0.2s ease;
 }
 
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark-theme");
-  const isDark = document.body.classList.contains("dark-theme");
-  themeToggle.textContent = isDark ? "☀️ Светлая тема" : "🌙 Тёмная тема";
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-});
-
-// ===== НОРМАЛИЗАЦИЯ =====
-
-function normalizeDeal(raw) {
-  return {
-    id: raw.dealID,
-    title: raw.title,
-    discount: Math.round(raw.savings),
-    salePrice: raw.salePrice, // Цена со скидкой
-    thumb: raw.thumb
-  };
+body.dark-theme {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --ink: #e0e0e0;
+  --muted: #a0a0a0;
+  --border: #333333;
+  --accent: #3d8bfd;
+  --accent-hover: #5a9bff;
+  --shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
-// ===== ОТРИСОВКА БИБЛИОТЕКИ =====
-
-function renderLibrary() {
-  if (games.length === 0) {
-    list.innerHTML = '<li class="empty" style="grid-column: 1/-1; text-align:center; padding: 20px;">Библиотека пуста. Добавь первую игру.</li>';
-    updateStats();
-    return;
-  }
-
-  const html = games.map(game => {
-    const safeTitle = document.createElement("span");
-    safeTitle.textContent = game.title;
-
-    return `
-      <li class="card" data-id="${game.id}">
-        <h3>${safeTitle.innerHTML}</h3>
-        <p>⏱ Часы: ${game.hours}</p>
-        <p>⭐ Оценка: ${game.score}/10</p>
-      </li>
-    `;
-  }).join("");
-
-  list.innerHTML = html;
-  updateStats();
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-// ===== ОТРИСОВКА СКИДОК =====
+/* === ШАПКА === */
+.site-header {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 var(--gap);
+  height: 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.site-header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: -0.5px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
 
-function renderDeals() {
-  if (deals.length === 0) {
-    dealsState.dataset.state = "empty";
-    list2.innerHTML = "";
-    return;
-  }
-
-  dealsState.dataset.state = "idle";
-
-  const html = deals.map(deal => {
-    const safeTitle = document.createElement("span");
-    safeTitle.textContent = deal.title;
-
-    // Если картинки нет, ставим заглушку цветом
-    const imgSrc = deal.thumb ? deal.thumb : "";
-    const imgHtml = imgSrc 
-      ? `<img src="${imgSrc}" alt="" loading="lazy">` 
-      : `<div style="height:140px; background:var(--border); border-radius:6px; margin-bottom:12px;"></div>`;
-
-    return `
-      <li class="card" data-id="${deal.id}">
-        ${imgHtml}
-        <h3>${safeTitle.innerHTML}</h3>
-        <div class="price-tag">
-          <span style="color: #48bb78;">-${deal.discount}%</span>
-          <span>$${deal.salePrice}</span>
-        </div>
-      </li>
-    `;
-  }).join("");
-
-  list2.innerHTML = html;
+.rate-badge {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
-// ===== ОБНОВЛЕНИЕ СВОДКИ =====
-
-function updateStats() {
-  const statGames = document.querySelector("#stat-games");
-  const statHours = document.querySelector("#stat-hours");
-  const statScore = document.querySelector("#stat-score");
-
-  if (games.length === 0) {
-    statGames.textContent = "0";
-    statHours.textContent = "0 ч.";
-    statScore.textContent = "0/10";
-    return;
-  }
-
-  let totalHours = 0;
-  let totalScore = 0;
-  for (const game of games) {
-    totalHours += game.hours;
-    totalScore += game.score;
-  }
-
-  statGames.textContent = games.length;
-  statHours.textContent = totalHours + " ч.";
-  statScore.textContent = (totalScore / games.length).toFixed(1) + "/10";
+.btn-icon {
+  background: none;
+  border: 1px solid transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+.btn-icon:hover {
+  background-color: var(--bg);
+  border-color: var(--border);
+  transform: scale(1.1);
 }
 
-// ===== ЗАГРУЗКА СКИДОК =====
-
-async function loadDeals() {
-  btnLoad.disabled = true;
-  dealsState.dataset.state = "loading";
-
-  try {
-    const response = await fetch(API_URL);
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    
-    const data = await response.json();
-    deals = data.map(normalizeDeal);
-    renderDeals();
-  } catch (error) {
-    console.log("Ошибка:", error.message);
-    deals = FALLBACK_DEALS.slice();
-    dealsState.dataset.state = "error";
-    renderDeals();
-  } finally {
-    btnLoad.disabled = false;
-  }
+/* === ОСНОВНОЙ КОНТЕЙНЕР === */
+.main-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--gap);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
 }
 
-// ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
-
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
-  errorBox.textContent = "";
-
-  const titleInput = document.querySelector("#input-name");
-  const hoursInput = document.querySelector("#input-hours");
-  const scoreInput = document.querySelector("#input-score");
-
-  const title = titleInput.value.trim();
-
-  if (title === "") {
-    errorBox.textContent = "Введите название игры.";
-    return;
+@media (min-width: 900px) {
+  .main-container {
+    grid-template-columns: 3fr 1fr;
   }
+  .stats-sidebar { grid-column: 2; grid-row: 1 / span 2; }
+}
 
-  const newGame = {
-    id: String(Date.now()),
-    title: title,
-    hours: Number(hoursInput.value),
-    score: Number(scoreInput.value)
-  };
+/* === ТАБЫ === */
+.tabs-nav {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: var(--radius);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+.tab-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
 
-  games.push(newGame);
-  renderLibrary();
-  form.reset();
-  titleInput.focus();
-});
+.badge {
+  background: var(--danger);
+  color: white;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
 
-list.addEventListener("click", function(event) {
-  const card = event.target.closest(".card");
-  if (!card) return;
+.tab-content { display: none; grid-column: 1; }
+.tab-content.active { display: block; }
 
-  const gameId = card.dataset.id;
-  if (confirm("Удалить эту игру?")) {
-    // Фильтруем массив
-    const index = games.findIndex(g => g.id === gameId);
-    if (index !== -1) {
-      games.splice(index, 1);
-      renderLibrary();
-    }
-  }
-});
+/* === ПАНЕЛЬ УПРАВЛЕНИЯ === */
+.controls-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: var(--gap);
+  background: var(--surface);
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+select, input, textarea {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  transition: var(--transition);
+}
+select:hover, input:hover { border-color: var(--accent); }
+select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13,110,253,0.15); }
 
-btnLoad.addEventListener("click", loadDeals);
+.checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 0.9rem; cursor: pointer; }
 
-// Запуск
-renderLibrary();
+/* === ФОРМА === */
+.hidden { display: none !important; }
+.strict-form {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: var(--gap);
+  animation: fadeIn 0.3s;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+.full-width { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 10px; }
+
+/* === КНОПКИ === */
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: var(--transition);
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-secondary:hover { background: var(--bg); border-color: var(--accent); }
+
+/* === КАРТОЧКИ === */
+.grid-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  position: relative;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+.card:hover {
+  transform: scale(1.02);
+  border-color: var(--accent);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  z-index: 2;
+}
+
+.card h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.genre-tag {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.card-review {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 4px;
+  margin-top: auto;
+  margin-bottom: 10px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-top: 10px;
+}
+.card:hover .card-actions { opacity: 1; }
+
+.btn-action {
+  flex: 1;
+  padding: 6px;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: var(--transition);
+  color: var(--ink);
+}
+.btn-action:hover { background: var(--bg); border-color: var(--accent); transform: scale(1.03); }
+.btn-delete:hover { border-color: var(--danger); color: var(--danger); }
+.is-fav .btn-fav { color: var(--danger); border-color: var(--danger); }
+
+/* === СКИДКИ И ЖЕЛАЕМОЕ === */
+.deals-grid .card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  background: var(--border);
+}
+.price-block {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  color: var(--success);
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.btn-wish {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: var(--transition);
+}
+.btn-wish:hover { background: var(--accent); color: white; transform: scale(1.02); }
+.btn-wish.in-wish { background: var(--accent); color: white; }
+.btn-wish.in-wish:hover { background: var(--danger); border-color: var(--danger); }
+
+/* === САЙДБАР === */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: sticky;
+  top: var(--gap);
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stat-row:last-child { border-bottom: none; }
+
+/* === СОСТОЯНИЯ === */
+.empty-state { text-align: center; color: var(--muted); padding: 40px 20px; font-style: italic; }
+.state-loading, .state-error { display: none; color: var(--muted); font-style: italic; padding: 10px; }
+.deals-state[data-state="loading"] .state-loading { display: block; }
+.deals-state[data-state="error"] .state-error { display: block; }
+.deals-state[data-state="idle"] .state-idle { display: block; }
+.state-idle { color: var(--muted); font-style: italic; padding: 10px; }
+
+/* === ФУТЕР === */
+.site-footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+  background: var(--surface);
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
