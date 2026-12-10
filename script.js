@@ -7,7 +7,6 @@ let deals = [];
 const API_URL = "https://www.cheapshark.com/api/1.0/deals?pageSize=50";
 const GENRES = ["RPG", "Action", "Strategy", "Indie", "Shooter", "Adventure", "Simulation", "Puzzle"];
 
-// Хеш-функция для детерминированного выбора жанра
 function pickGenre(id) {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
@@ -25,7 +24,10 @@ const emptyMsg = document.querySelector("#empty-msg");
 const emptyWish = document.querySelector("#empty-wish");
 
 const filterGenre = document.querySelector("#filter-genre");
-const filterRating = document.querySelector("#filter-rating");
+const filterRatingMin = document.querySelector("#filter-rating-min");
+const filterRatingMax = document.querySelector("#filter-rating-max");
+const ratingMinVal = document.querySelector("#rating-min-val");
+const ratingMaxVal = document.querySelector("#rating-max-val");
 const filterFav = document.querySelector("#filter-fav");
 const filterDealsGenre = document.querySelector("#filter-deals-genre");
 const filterWishGenre = document.querySelector("#filter-wish-genre");
@@ -41,7 +43,6 @@ const wishCountBadge = document.querySelector("#wishlist-count");
 
 // ===== ТЕМА =====
 
-// Применяем сохранённую тему или системную настройку
 function applyTheme() {
   const saved = localStorage.getItem("theme");
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -74,14 +75,10 @@ const views = {
 
 tabs.forEach(tab => {
   tab.addEventListener("click", () => {
-    // Снимаем active со всех табов и скрываем все вкладки
     tabs.forEach(t => t.classList.remove("active"));
     Object.values(views).forEach(v => v.classList.remove("active"));
-    
-    // Активируем нужный
     tab.classList.add("active");
-    const target = tab.dataset.tab;
-    views[target].classList.add("active");
+    views[tab.dataset.tab].classList.add("active");
   });
 });
 
@@ -93,7 +90,6 @@ form.addEventListener("submit", (e) => {
   const titleInput = document.querySelector("#input-name");
   const title = titleInput.value.trim();
   
-  // Проверка ограничения (дублирует maxlength для надёжности)
   if (title.length === 0 || title.length > 35) {
     alert("Название должно быть от 1 до 35 символов");
     return;
@@ -120,7 +116,32 @@ form.addEventListener("submit", (e) => {
 
 // ===== ФИЛЬТРЫ =====
 
-[filterGenre, filterRating, filterFav].forEach(el => el.addEventListener("change", renderLibrary));
+// Фильтр по жанру
+filterGenre.addEventListener("change", renderLibrary);
+
+// Ползунки оценки — обновляем значения и перерисовываем
+filterRatingMin.addEventListener("input", () => {
+  // Не даём минимуму стать больше максимума
+  if (Number(filterRatingMin.value) > Number(filterRatingMax.value)) {
+    filterRatingMin.value = filterRatingMax.value;
+  }
+  ratingMinVal.textContent = filterRatingMin.value;
+  renderLibrary();
+});
+
+filterRatingMax.addEventListener("input", () => {
+  // Не даём максимуму стать меньше минимума
+  if (Number(filterRatingMax.value) < Number(filterRatingMin.value)) {
+    filterRatingMax.value = filterRatingMin.value;
+  }
+  ratingMaxVal.textContent = filterRatingMax.value;
+  renderLibrary();
+});
+
+// Избранное
+filterFav.addEventListener("change", renderLibrary);
+
+// Фильтры других вкладок
 filterDealsGenre.addEventListener("change", renderDeals);
 filterWishGenre.addEventListener("change", renderWishlist);
 
@@ -205,7 +226,6 @@ async function loadDeals() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
 
-    // Дедупликация по названию
     const seenTitles = new Set();
     const uniqueDeals = [];
     for (const item of data) {
@@ -216,7 +236,6 @@ async function loadDeals() {
       }
     }
 
-    // Курс доллара (фиксированный, так как API курса не используем)
     const RUB_RATE = 92.5;
 
     deals = uniqueDeals.map(item => ({
@@ -245,12 +264,13 @@ function renderLibrary() {
   listLib.innerHTML = "";
   
   const genreVal = filterGenre.value;
-  const ratingVal = Number(filterRating.value);
+  const minScore = Number(filterRatingMin.value);
+  const maxScore = Number(filterRatingMax.value);
   const favOnly = filterFav.checked;
 
   const filtered = games.filter(game => {
     if (genreVal !== "all" && game.genre !== genreVal) return false;
-    if (game.score < ratingVal) return false;
+    if (game.score < minScore || game.score > maxScore) return false;
     if (favOnly && !game.isFav) return false;
     return true;
   });
@@ -374,6 +394,9 @@ function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games))
 function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
 
 // ===== СТАРТ =====
+// ВАЖНО: рендерим все списки сразу, чтобы данные из localStorage появились без дёрганья фильтров
 
 renderLibrary();
+renderWishlist();   // ← это было пропущено раньше
+renderDeals();      // ← на случай, если deals уже есть (пока нет, но на будущее)
 updateStats();
