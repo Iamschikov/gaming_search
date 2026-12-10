@@ -80,11 +80,18 @@
           <option value="Simulation">Simulation</option>
           <option value="Puzzle">Puzzle</option>
         </select>
-        <select id="filter-rating">
-          <option value="0">Любая оценка</option>
-          <option value="7">От 7 и выше</option>
-          <option value="9">От 9 и выше</option>
-        </select>
+
+        <!-- Два ползунка для оценки вместо select -->
+        <div class="range-group">
+          <div class="range-label">
+            Оценка: от <strong id="rating-min-val">1</strong> до <strong id="rating-max-val">10</strong>
+          </div>
+          <div class="range-row">
+            <input type="range" id="filter-rating-min" min="1" max="10" value="1">
+            <input type="range" id="filter-rating-max" min="1" max="10" value="10">
+          </div>
+        </div>
+
         <label class="checkbox-label">
           <input type="checkbox" id="filter-fav">
           Только избранные ⭐
@@ -155,7 +162,7 @@
 </main>
 
 <footer class="site-footer">
-  <p>© Артём Ямщиков 2026 &bull; Пиксельный штаб</p>
+  <p>Артём Ямщиков © 2026 &bull; Пиксельный штаб</p>
 </footer>
 
 <script src="script.js"></script>
