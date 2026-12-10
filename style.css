@@ -255,7 +255,7 @@ select:focus, input:focus, textarea:focus {
   color: var(--accent);
 }
 
-/* === ОТЗЫВ — с ограничением строк === */
+/* === ОТЗЫВ — с ограничением строк и раскрытием по клику === */
 .card-review {
   font-size: 0.9rem;
   font-style: italic;
@@ -276,6 +276,29 @@ select:focus, input:focus, textarea:focus {
   /* Перенос длинных слов */
   word-break: break-word;
   overflow-wrap: break-word;
+  
+  /* Для кликабельности */
+  cursor: pointer;
+  position: relative;
+  transition: var(--transition);
+}
+
+/* Когда отзыв раскрыт */
+.card-review.expanded {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+/* Подсказка "нажми, чтобы раскрыть" */
+.card-review:not(.expanded)::after {
+  content: "⋯";
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: var(--bg);
+  padding: 0 4px;
+  font-weight: bold;
+  color: var(--muted);
 }
 
 .card-actions {
