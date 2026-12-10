@@ -1,17 +1,13 @@
-// ===== ДАННЫЕ =====
-
 let games = JSON.parse(localStorage.getItem("pixelGames")) || [];
 let wishlist = JSON.parse(localStorage.getItem("pixelWishlist")) || [];
 let deals = [];
-let usdRate = 90; // фолбэк курса
+let usdRate = 90;
 
 const API_URL = "https://www.cheapshark.com/api/1.0/deals?pageSize=40";
 const RATE_API = "https://open.er-api.com/v6/latest/USD";
 
-// Список жанров для автоматического присвоения
 const GENRES = ["RPG", "Action", "Strategy", "Indie", "Shooter", "Adventure", "Simulation", "Puzzle"];
 
-// Простая хеш-функция для детерминированного выбора жанра по id
 function pickGenre(id) {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
@@ -19,8 +15,6 @@ function pickGenre(id) {
   }
   return GENRES[Math.abs(hash) % GENRES.length];
 }
-
-// ===== DOM =====
 
 const listLib = document.querySelector("#list-library");
 const listDeals = document.querySelector("#list-deals");
@@ -34,13 +28,11 @@ const filterFav = document.querySelector("#filter-fav");
 const filterDealsGenre = document.querySelector("#filter-deals-genre");
 const filterWishGenre = document.querySelector("#filter-wish-genre");
 
-const addFormContainer = document.querySelector("#add-form-container");
-const btnAddMode = document.querySelector("#btn-add-mode");
-const btnCancelAdd = document.querySelector("#btn-cancel-add");
 const form = document.querySelector(".strict-form");
 
 const tabs = document.querySelectorAll(".tab-btn");
 const views = {
+  add: document.querySelector("#view-add"),
   library: document.querySelector("#view-library"),
   deals: document.querySelector("#view-deals"),
   wishlist: document.querySelector("#view-wishlist")
@@ -51,11 +43,8 @@ const statHours = document.querySelector("#stat-hours");
 const statAvg = document.querySelector("#stat-avg");
 const statWish = document.querySelector("#stat-wish");
 const wishCountBadge = document.querySelector("#wishlist-count");
-const rateBadge = document.querySelector("#rate-badge");
 
 const themeToggle = document.querySelector("#theme-toggle");
-
-// ===== ЗАГРУЗКА КУРСА =====
 
 async function loadRate() {
   try {
@@ -68,10 +57,7 @@ async function loadRate() {
   } catch (e) {
     console.log("Курс не загрузился, используем фолбэк 90");
   }
-  rateBadge.textContent = "Курс: " + usdRate.toFixed(2) + " ₽/$";
 }
-
-// ===== ТЕМА =====
 
 if (localStorage.getItem("theme") === "dark" ||
     (!localStorage.getItem("theme") && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -86,8 +72,6 @@ themeToggle.addEventListener("click", () => {
   localStorage.setItem("theme", isDark ? "dark" : "light");
 });
 
-// ===== ТАБЫ =====
-
 tabs.forEach(tab => {
   tab.addEventListener("click", () => {
     tabs.forEach(t => t.classList.remove("active"));
@@ -95,20 +79,6 @@ tabs.forEach(tab => {
     tab.classList.add("active");
     views[tab.dataset.tab].classList.remove("hidden");
   });
-});
-
-// ===== ФОРМА ДОБАВЛЕНИЯ =====
-
-btnAddMode.addEventListener("click", () => {
-  addFormContainer.classList.remove("hidden");
-  btnAddMode.classList.add("hidden");
-  document.querySelector("#input-name").focus();
-});
-
-btnCancelAdd.addEventListener("click", () => {
-  addFormContainer.classList.add("hidden");
-  btnAddMode.classList.remove("hidden");
-  form.reset();
 });
 
 form.addEventListener("submit", (e) => {
@@ -128,17 +98,17 @@ form.addEventListener("submit", (e) => {
   renderLibrary();
   updateStats();
   form.reset();
-  addFormContainer.classList.add("hidden");
-  btnAddMode.classList.remove("hidden");
+  
+  // Переключаемся на вкладку библиотеки
+  tabs.forEach(t => t.classList.remove("active"));
+  Object.values(views).forEach(v => v.classList.add("hidden"));
+  document.querySelector('[data-tab="library"]').classList.add("active");
+  views.library.classList.remove("hidden");
 });
-
-// ===== ФИЛЬТРЫ =====
 
 [filterGenre, filterRating, filterFav].forEach(el => el.addEventListener("change", renderLibrary));
 filterDealsGenre.addEventListener("change", renderDeals);
 filterWishGenre.addEventListener("change", renderWishlist);
-
-// ===== ДЕЙСТВИЯ В БИБЛИОТЕКЕ =====
 
 listLib.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -161,10 +131,31 @@ listLib.addEventListener("click", (e) => {
       saveGames();
       renderLibrary();
     }
+  } else if (action === "edit") {
+    editGame(id);
   }
 });
 
-// ===== ДЕЙСТВИЯ В СКИДКАХ (ЖЕЛАЕМОЕ) =====
+function editGame(id) {
+  const game = games.find(g => g.id === id);
+  if (!game) return;
+
+  const newScore = prompt("Новая оценка (1-10):", game.score);
+  if (newScore === null) return;
+  
+  const scoreNum = Number(newScore);
+  if (scoreNum >= 1 && scoreNum <= 10) {
+    game.score = scoreNum;
+  }
+
+  const newReview = prompt("Новый отзыв:", game.review);
+  if (newReview !== null) {
+    game.review = newReview.trim();
+  }
+
+  saveGames();
+  renderLibrary();
+}
 
 listDeals.addEventListener("click", (e) => {
   const btn = e.target.closest(".btn-wish");
@@ -174,8 +165,6 @@ listDeals.addEventListener("click", (e) => {
   toggleWishlist(id);
 });
 
-// ===== ДЕЙСТВИЯ В ЖЕЛАЕМОМ =====
-
 listWish.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
@@ -184,7 +173,7 @@ listWish.addEventListener("click", (e) => {
   wishlist = wishlist.filter(w => w.id !== id);
   saveWishlist();
   renderWishlist();
-  renderDeals(); // обновить кнопки в списке скидок
+  renderDeals();
   updateStats();
 });
 
@@ -202,8 +191,6 @@ function toggleWishlist(id) {
   updateStats();
 }
 
-// ===== ЗАГРУЗКА СКИДОК =====
-
 document.querySelector("#btn-load-deals").addEventListener("click", loadDeals);
 
 async function loadDeals() {
@@ -217,7 +204,6 @@ async function loadDeals() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
 
-    // Дедупликация по названию (одна игра — одна карточка)
     const seen = new Set();
     const unique = [];
     for (const item of data) {
@@ -247,8 +233,6 @@ async function loadDeals() {
     btn.disabled = false;
   }
 }
-
-// ===== ОТРИСОВКА БИБЛИОТЕКИ =====
 
 function renderLibrary() {
   listLib.innerHTML = "";
@@ -287,16 +271,15 @@ function renderLibrary() {
       ${safeReview}
       <div class="card-actions">
         <button class="btn-action btn-fav" data-action="fav">
-          ${game.isFav ? "💔 Убрать" : "❤️ В избранное"}
+          ${game.isFav ? "☆ Убрать" : "⭐ В избранное"}
         </button>
+        <button class="btn-action" data-action="edit">✏️ Изменить</button>
         <button class="btn-action btn-delete" data-action="delete">🗑 Удалить</button>
       </div>
     `;
     listLib.appendChild(li);
   });
 }
-
-// ===== ОТРИСОВКА СКИДОК =====
 
 function renderDeals() {
   listDeals.innerHTML = "";
@@ -318,17 +301,14 @@ function renderDeals() {
       </div>
       <div class="price-block">
         <span>${deal.priceRub} ₽</span>
-        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
       </div>
-      <button class="btn-wish ${inWish ? "in-wish" : ""}" data-id="${deal.id}">
+      <button class="btn-wish ${inWish ? "in-wish" : ""}">
         ${inWish ? "✓ В желаемом" : "+ В желаемое"}
       </button>
     `;
     listDeals.appendChild(li);
   });
 }
-
-// ===== ОТРИСОВКА ЖЕЛАЕМОГО =====
 
 function renderWishlist() {
   listWish.innerHTML = "";
@@ -354,7 +334,6 @@ function renderWishlist() {
       </div>
       <div class="price-block">
         <span>${deal.priceRub} ₽</span>
-        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
       </div>
       <button class="btn-action btn-delete" style="margin-top:10px; opacity:1;" data-action="remove">🗑 Убрать из желаемого</button>
     `;
@@ -362,29 +341,5 @@ function renderWishlist() {
   });
 }
 
-// ===== СТАТИСТИКА =====
-
 function updateStats() {
-  statCount.textContent = games.length;
-  const totalHours = games.reduce((s, g) => s + g.hours, 0);
-  statHours.textContent = totalHours;
-  statAvg.textContent = games.length > 0
-    ? (games.reduce((s, g) => s + g.score, 0) / games.length).toFixed(1)
-    : "0.0";
-  statWish.textContent = wishlist.length;
-  wishCountBadge.textContent = wishlist.length;
-}
-
-// ===== СОХРАНЕНИЕ =====
-
-function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games)); }
-function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
-
-// ===== СТАРТ =====
-
-(async function init() {
-  await loadRate();
-  renderLibrary();
-  renderWishlist();
-  updateStats();
-})();
+  statCount
