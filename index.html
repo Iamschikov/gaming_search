@@ -8,26 +8,21 @@
 </head>
 <body>
 
+<!-- Шапка -->
 <header class="site-header">
-  <h1>Пиксельный штаб</h1>
+  <div class="header-left">
+    <h1>Пиксельный штаб</h1>
+  </div>
   <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">🌙</button>
 </header>
 
-<main class="main-container">
-  
-  <nav class="tabs-nav">
-    <button class="tab-btn active" data-tab="add">Добавить игру</button>
-    <button class="tab-btn" data-tab="library">Библиотека</button>
-    <button class="tab-btn" data-tab="deals">Скидки</button>
-    <button class="tab-btn" data-tab="wishlist">Желаемое <span class="badge" id="wishlist-count">0</span></button>
-  </nav>
-
-  <!-- ВКЛАДКА: ДОБАВИТЬ ИГРУ -->
-  <section id="view-add" class="tab-content active">
-    <form class="game-form strict-form">
-      <h2>Новая запись в библиотеку</h2>
+<!-- Форма добавления — сразу под шапкой -->
+<section class="add-section">
+  <div class="add-container">
+    <h3>Добавить игру в коллекцию</h3>
+    <form class="game-form" id="main-add-form">
       <div class="form-group">
-        <label for="input-name">Название</label>
+        <label for="input-name">Название игры</label>
         <input type="text" id="input-name" maxlength="35" required>
       </div>
       <div class="form-group">
@@ -44,23 +39,34 @@
         </select>
       </div>
       <div class="form-group">
-        <label for="input-hours">Часы</label>
+        <label for="input-hours">Часы игры</label>
         <input type="number" id="input-hours" min="0" required>
       </div>
       <div class="form-group">
         <label for="input-score">Оценка (1-10)</label>
         <input type="number" id="input-score" min="1" max="10" required>
       </div>
-      <div class="form-group">
-        <label for="input-review">Краткий отзыв</label>
-        <textarea id="input-review" rows="3"></textarea>
+      <div class="form-group full-width">
+        <label for="input-review">Отзыв</label>
+        <textarea id="input-review" rows="2"></textarea>
       </div>
-      <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
+      <div class="form-actions full-width">
+        <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
+      </div>
     </form>
-  </section>
+  </div>
+</section>
 
-  <!-- ВКЛАДКА: БИБЛИОТЕКА -->
-  <section id="view-library" class="tab-content hidden">
+<!-- Табы — сразу под формой -->
+<nav class="tabs-nav">
+  <button class="tab-btn active" data-tab="library">Моя библиотека</button>
+  <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
+  <button class="tab-btn" data-tab="wishlist">Список желаемого <span class="badge" id="wishlist-count">0</span></button>
+</nav>
+
+<main class="main-container">
+  <!-- Вкладка: БИБЛИОТЕКА -->
+  <section id="view-library" class="tab-content active">
     <div class="controls-panel">
       <div class="filters">
         <select id="filter-genre">
@@ -81,16 +87,16 @@
         </select>
         <label class="checkbox-label">
           <input type="checkbox" id="filter-fav">
-          Только избранное ⭐
+          Только избранные ⭐
         </label>
       </div>
     </div>
     <ul class="grid-list" id="list-library"></ul>
-    <p id="empty-msg" class="hidden empty-state">В библиотеке пока ничего нет. Добавь первую игру.</p>
+    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет. Добавьте игру через форму выше.</p>
   </section>
 
-  <!-- ВКЛАДКА: СКИДКИ -->
-  <section id="view-deals" class="tab-content hidden">
+  <!-- Вкладка: СКИДКИ -->
+  <section id="view-deals" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
         <select id="filter-deals-genre">
@@ -105,18 +111,18 @@
           <option value="Puzzle">Puzzle</option>
         </select>
       </div>
-      <button type="button" class="btn-primary" id="btn-load-deals">Загрузить скидки</button>
+      <button type="button" class="btn-primary" id="btn-load-deals">Загрузить актуальные скидки</button>
     </div>
     <div class="deals-state" id="deals-state" data-state="idle">
-      <p class="state-idle">Нажми кнопку для загрузки актуальных предложений.</p>
-      <p class="state-loading">Ищем лучшие цены…</p>
-      <p class="state-error">Ошибка сети. Попробуй позже.</p>
+      <p class="state-idle">Нажмите кнопку для поиска предложений.</p>
+      <p class="state-loading">Поиск лучших цен…</p>
+      <p class="state-error">Ошибка сети. Показаны резервные данные.</p>
     </div>
     <ul class="grid-list deals-grid" id="list-deals"></ul>
   </section>
 
-  <!-- ВКЛАДКА: ЖЕЛАЕМОЕ -->
-  <section id="view-wishlist" class="tab-content hidden">
+  <!-- Вкладка: ЖЕЛАЕМОЕ -->
+  <section id="view-wishlist" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
         <select id="filter-wish-genre">
@@ -133,23 +139,23 @@
       </div>
     </div>
     <ul class="grid-list deals-grid" id="list-wishlist"></ul>
-    <p id="empty-wish" class="hidden empty-state">Список желаемого пуст. Добавь игры со скидок.</p>
+    <p id="empty-wish" class="empty-state">Список желаемого пуст.</p>
   </section>
 
+  <!-- Сайдбар со статистикой -->
   <aside class="stats-sidebar">
     <div class="stat-card">
       <h3>Статистика</h3>
-      <div class="stat-row"><span>Игр:</span> <strong id="stat-count">0</strong></div>
-      <div class="stat-row"><span>Часов:</span> <strong id="stat-hours">0</strong></div>
-      <div class="stat-row"><span>Рейтинг:</span> <strong id="stat-avg">0.0</strong></div>
+      <div class="stat-row"><span>Игр в базе:</span> <strong id="stat-count">0</strong></div>
+      <div class="stat-row"><span>Всего часов:</span> <strong id="stat-hours">0</strong></div>
+      <div class="stat-row"><span>Ср. рейтинг:</span> <strong id="stat-avg">0.0</strong></div>
       <div class="stat-row"><span>В желаемом:</span> <strong id="stat-wish">0</strong></div>
     </div>
   </aside>
-
 </main>
 
 <footer class="site-footer">
-  <p>Артём Ямщиков © 2026 &bull; Пиксельный штаб</p>
+  <p>© Артём Ямщиков 2026 &bull; Пиксельный штаб</p>
 </footer>
 
 <script src="script.js"></script>
