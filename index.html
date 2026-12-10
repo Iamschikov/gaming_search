@@ -8,85 +8,160 @@
 </head>
 <body>
 
-<!-- Шапка сайта -->
 <header class="site-header">
-  <div class="header-content">
+  <div class="header-left">
     <h1>Пиксельный штаб</h1>
-    <p>Учебная панель управления школьным киберклубом</p>
   </div>
-  <button type="button" id="theme-toggle" class="btn-theme">🌙 Тёмная тема</button>
+  <div class="header-right">
+    <span class="rate-badge" id="rate-badge">Курс: —</span>
+    <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">
+      <span class="icon-moon">🌙</span>
+    </button>
+  </div>
 </header>
 
-<main class="main-grid">
-  <!-- Левая колонка: Форма и Списки -->
-  <div class="content-column">
-    
-    <!-- Форма добавления -->
-    <section class="add-game" aria-labelledby="heading-add">
-      <h2 id="heading-add">Новая игра</h2>
-      <form class="game-form">
-        <label for="input-name">Название игры</label>
-        <input type="text" id="input-name" aria-describedby="input-error" required>
-        <span id="input-error" class="error-text" aria-live="polite"></span>
+<main class="main-container">
+  
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="library">Библиотека</button>
+    <button class="tab-btn" data-tab="deals">Скидки</button>
+    <button class="tab-btn" data-tab="wishlist">Желаемое <span class="badge" id="wishlist-count">0</span></button>
+  </nav>
 
-        <div class="form-row">
+  <!-- ВКЛАДКА: БИБЛИОТЕКА -->
+  <section id="view-library" class="tab-content active">
+    <div class="controls-panel">
+      <div class="filters">
+        <select id="filter-genre">
+          <option value="all">Все жанры</option>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
+        <select id="filter-rating">
+          <option value="0">Любая оценка</option>
+          <option value="7">От 7 и выше</option>
+          <option value="9">От 9 и выше</option>
+        </select>
+        <label class="checkbox-label">
+          <input type="checkbox" id="filter-fav">
+          Только избранное ❤️
+        </label>
+      </div>
+      <button class="btn-primary" id="btn-add-mode">+ Добавить игру</button>
+    </div>
+
+    <div id="add-form-container" class="hidden">
+      <form class="game-form strict-form">
+        <h3>Новая запись</h3>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="input-name">Название (макс. 35 симв.)</label>
+            <input type="text" id="input-name" maxlength="35" required placeholder="Например: Elden Ring">
+          </div>
+          <div class="form-group">
+            <label for="input-genre">Жанр</label>
+            <select id="input-genre" required>
+              <option value="RPG">RPG</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Indie">Indie</option>
+              <option value="Shooter">Shooter</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Simulation">Simulation</option>
+              <option value="Puzzle">Puzzle</option>
+            </select>
+          </div>
           <div class="form-group">
             <label for="input-hours">Часы</label>
             <input type="number" id="input-hours" min="0" required>
           </div>
           <div class="form-group">
-            <label for="input-score">Оценка (1-10)</label>
+            <label for="input-score">Оценка</label>
             <input type="number" id="input-score" min="1" max="10" required>
           </div>
+          <div class="form-group full-width">
+            <label for="input-review">Краткий отзыв</label>
+            <textarea id="input-review" rows="2" placeholder="Пара слов об игре..."></textarea>
+          </div>
         </div>
-
-        <button type="submit" class="btn-add">Добавить в библиотеку</button>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Сохранить</button>
+          <button type="button" class="btn-secondary" id="btn-cancel-add">Отмена</button>
+        </div>
       </form>
-    </section>
+    </div>
 
-    <!-- Список библиотеки -->
-    <section class="library" aria-labelledby="heading-lib">
-      <h2 id="heading-lib">Моя библиотека</h2>
-      <ul class="list" id="list"></ul>
-    </section>
+    <ul class="grid-list" id="list-library"></ul>
+    <p id="empty-msg" class="hidden empty-state">В библиотеке пока ничего нет.</p>
+  </section>
 
-    <!-- Список скидок -->
-    <section class="discounts" aria-labelledby="heading-disc">
-      <h2 id="heading-disc">Скидки магазинов</h2>
-      <button type="button" class="btn-load" id="btn-load">Загрузить актуальные скидки</button>
-      
-      <div class="deals-state" id="deals-state" data-state="idle">
-        <p class="state-idle">Нажми кнопку выше, чтобы увидеть предложения.</p>
-        <p class="state-loading">Ищем лучшие цены…</p>
-        <p class="state-error">Не удалось загрузить данные. Показана копия.</p>
-        <p class="state-empty">Скидок сейчас нет.</p>
+  <!-- ВКЛАДКА: СКИДКИ -->
+  <section id="view-deals" class="tab-content hidden">
+    <div class="controls-panel">
+      <div class="filters">
+        <select id="filter-deals-genre">
+          <option value="all">Все жанры</option>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
       </div>
-      <ul class="list deals-list" id="list2"></ul>
-    </section>
-  </div>
+      <button type="button" class="btn-primary" id="btn-load-deals">Загрузить скидки</button>
+    </div>
+    <div class="deals-state" id="deals-state" data-state="idle">
+      <p class="state-idle">Нажми кнопку для загрузки актуальных предложений.</p>
+      <p class="state-loading">Ищем лучшие цены…</p>
+      <p class="state-error">Ошибка сети. Показаны резервные данные.</p>
+    </div>
+    <ul class="grid-list deals-grid" id="list-deals"></ul>
+  </section>
 
-  <!-- Правая колонка: Сводка (Сайдбар) -->
-  <aside class="sidebar">
-    <section class="summary-card" aria-labelledby="heading-summary">
-      <h2 id="heading-summary">Статистика клуба</h2>
-      <div class="stat-item">
-        <span class="stat-label">Всего игр</span>
-        <span class="stat-value" id="stat-games">0</span>
+  <!-- ВКЛАДКА: ЖЕЛАЕМОЕ -->
+  <section id="view-wishlist" class="tab-content hidden">
+    <div class="controls-panel">
+      <div class="filters">
+        <select id="filter-wish-genre">
+          <option value="all">Все жанры</option>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">Времени в игре</span>
-        <span class="stat-value" id="stat-hours">0 ч.</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-label">Средний рейтинг</span>
-        <span class="stat-value" id="stat-score">0/10</span>
-      </div>
-    </section>
+    </div>
+    <ul class="grid-list deals-grid" id="list-wishlist"></ul>
+    <p id="empty-wish" class="hidden empty-state">Список желаемого пуст. Добавь игры со скидок.</p>
+  </section>
+
+  <aside class="stats-sidebar">
+    <div class="stat-card">
+      <h3>Статистика</h3>
+      <div class="stat-row"><span>Игр:</span> <strong id="stat-count">0</strong></div>
+      <div class="stat-row"><span>Часов:</span> <strong id="stat-hours">0</strong></div>
+      <div class="stat-row"><span>Рейтинг:</span> <strong id="stat-avg">0.0</strong></div>
+      <div class="stat-row"><span>В желаемом:</span> <strong id="stat-wish">0</strong></div>
+    </div>
   </aside>
+
 </main>
 
 <footer class="site-footer">
-  <p>Проект ученика 10–11 класса. HTML, CSS, JS.</p>
+  <p>Артём Ямщиков © 2026 &bull; Пиксельный штаб</p>
 </footer>
 
 <script src="script.js"></script>
