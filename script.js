@@ -283,9 +283,9 @@ function renderLibrary() {
     const safeTitle = document.createElement("div");
     safeTitle.textContent = game.title;
     
-    // Отзыв с title для подсказки при наведении
+    // Отзыв с возможностью раскрытия
     const safeReview = game.review 
-      ? `<div class="card-review" title="${game.review.replace(/"/g, '&quot;')}">"${game.review}"</div>` 
+      ? `<div class="card-review" title="Нажми, чтобы раскрыть">"${game.review}"</div>` 
       : "";
 
     li.innerHTML = `
@@ -302,6 +302,16 @@ function renderLibrary() {
         <button class="btn-action btn-delete" data-action="delete">🗑 Удалить</button>
       </div>
     `;
+    
+    // Обработчик клика по отзыву (раскрытие/сворачивание)
+    const reviewEl = li.querySelector(".card-review");
+    if (reviewEl) {
+      reviewEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        reviewEl.classList.toggle("expanded");
+      });
+    }
+    
     listLib.appendChild(li);
   });
 }
