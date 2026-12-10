@@ -1,138 +1,196 @@
-/* Сброс отступов и учёт рамок в ширину элементов */
+/* Сброс и базовые настройки */
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Цветовая тема «Пиксельный штаб» через переменные */
+/* Светлая тема по умолчанию */
 :root {
-  --bg: #1a1a2e;       /* Тёмно-синий фон страницы */
-  --surface: #16213e;  /* Чуть светлее для карточек */
-  --ink: #eaeaea;      /* Светлый текст для контраста */
-  --muted: #a0a0b0;    /* Серый текст для подписей */
-  --accent: #e94560;   /* Яркий акцент (красно-розовый) */
-  --border: #0f3460;   /* Цвет границ */
-  --radius: 8px;       /* Скругление углов */
-  --gap: 16px;         /* Отступы между элементами */
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #2d3748;
+  --muted: #718096;
+  --accent: #3182ce; /* Синий акцент */
+  --accent-hover: #2b6cb0;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --gap: 20px;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
-/* Базовые настройки тела страницы */
+/* Тёмная тема (активируется классом .dark-theme на body) */
+body.dark-theme {
+  --bg: #1a202c;
+  --surface: #2d3748;
+  --ink: #f7fafc;
+  --muted: #a0aec0;
+  --accent: #63b3ed;
+  --accent-hover: #4299e1;
+  --border: #4a5568;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+}
+
 body {
   margin: 0;
-  font-family: sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   color: var(--ink);
   line-height: 1.5;
-  padding: var(--gap);
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* Настройки ссылок и заголовков */
-h1, h2 { margin: 0 0 var(--gap) 0; color: var(--ink); }
-p { margin: 0 0 var(--gap) 0; color: var(--muted); }
-
-/* Шапка сайта: флекс с переносом */
+/* Шапка */
 .site-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-  align-items: baseline;
-  margin-bottom: calc(var(--gap) * 2);
-  border-bottom: 2px solid var(--border);
-  padding-bottom: var(--gap);
-}
-
-/* Основные секции с отступами друг от друга */
-section { margin-bottom: calc(var(--gap) * 2); }
-
-/* Сетка для карточек статистики (всегда в ряд, если влезает) */
-.grid-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-}
-
-/* Карточка статистики: занимает всё доступное место */
-.card-stat {
-  flex: 1 1 100px;
   background-color: var(--surface);
   padding: var(--gap);
-  border-radius: var(--radius);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.header-content h1 { margin: 0; font-size: 1.5rem; }
+.header-content p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+/* Кнопка темы */
+.btn-theme {
+  background: transparent;
   border: 1px solid var(--border);
-  text-align: center;
-  font-weight: bold;
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 14px;
+}
+.btn-theme:hover { background-color: var(--bg); }
+
+/* Основная сетка: Слева контент, Справа сайдбар */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
+  padding: var(--gap);
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-/* Форма: элементы идут друг под другом */
-.game-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
+/* На больших экранах делим на 3 части контент и 1 часть сайдбар */
+@media (min-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 3fr 1fr;
+  }
+}
+
+/* Секции */
+section {
   background-color: var(--surface);
   padding: var(--gap);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: var(--gap);
 }
 
-/* Подписи к полям ввода */
-label {
-  font-size: 14px;
-  color: var(--muted);
-  margin-bottom: -8px; /* Чуть ближе к полю */
-}
+h2 { margin-top: 0; font-size: 1.25rem; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-bottom: 16px; }
 
-/* Поля ввода и кнопки: минимальная высота 44px */
-input, button {
+/* Форма */
+.game-form { display: flex; flex-direction: column; gap: 12px; }
+.form-row { display: flex; gap: 12px; }
+.form-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+label { font-size: 14px; font-weight: 600; color: var(--muted); }
+input {
   height: 44px;
   padding: 0 12px;
-  border-radius: var(--radius);
   border: 1px solid var(--border);
+  border-radius: 8px;
   background-color: var(--bg);
   color: var(--ink);
   font-size: 16px;
   width: 100%;
 }
 
-/* Кнопка добавления: акцентный цвет */
-.btn-add {
+.btn-add, .btn-load {
   background-color: var(--accent);
   color: #fff;
   border: none;
-  cursor: pointer;
+  height: 44px;
+  border-radius: 8px;
   font-weight: bold;
-  margin-top: var(--gap);
+  cursor: pointer;
+  margin-top: 8px;
 }
+.btn-add:hover, .btn-load:hover { background-color: var(--accent-hover); }
+.btn-load:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* Видимый фокус для доступности */
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
+.error-text { color: #e53e3e; font-size: 13px; min-height: 18px; }
 
-/* Пустой список (убираем точки, если они есть по умолчанию) */
+/* Списки карточек */
 .list {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
   gap: var(--gap);
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 }
+
+/* Карточка игры */
+.card {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  position: relative;
+}
+.card h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
+.card p { margin: 4px 0; font-size: 0.9rem; color: var(--muted); }
+
+/* Карточка скидки (единый размер) */
+.deals-list .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Чтобы все карточки были одной высоты в ряду */
+}
+.deals-list img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  background-color: var(--border);
+}
+.price-tag {
+  margin-top: auto; /* Прижимает цену к низу */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+/* Сайдбар со статистикой */
+.summary-card {
+  position: sticky;
+  top: var(--gap);
+}
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stat-item:last-child { border-bottom: none; }
+.stat-label { color: var(--muted); }
+.stat-value { font-weight: bold; font-size: 1.1rem; }
+
+/* Состояния загрузки */
+.state-loading, .state-error, .state-empty { display: none; color: var(--muted); font-style: italic; }
+.deals-state[data-state="loading"] .state-loading { display: block; }
+.deals-state[data-state="error"] .state-error { display: block; }
+.deals-state[data-state="empty"] .state-empty { display: block; }
+.deals-state[data-state="idle"] .state-idle { display: block; }
+
+/* Фокус */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Подвал */
-.site-footer {
-  margin-top: calc(var(--gap) * 2);
-  padding-top: var(--gap);
-  border-top: 1px solid var(--border);
-  text-align: center;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-/* Адаптив для планшетов: 2 колонки */
-@media (min-width: 640px) {
-  .list {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* Адаптив для десктопов: 3 колонки */
-@media (min-width: 1024px) {
-  .list {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
+.site-footer { text-align: center; padding: var(--gap); color: var(--muted); font-size: 14px; }
