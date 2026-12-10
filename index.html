@@ -9,27 +9,58 @@
 <body>
 
 <header class="site-header">
-  <div class="header-left">
-    <h1>Пиксельный штаб</h1>
-  </div>
-  <div class="header-right">
-    <span class="rate-badge" id="rate-badge">Курс: —</span>
-    <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">
-      <span class="icon-moon">🌙</span>
-    </button>
-  </div>
+  <h1>Пиксельный штаб</h1>
+  <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">🌙</button>
 </header>
 
 <main class="main-container">
   
   <nav class="tabs-nav">
-    <button class="tab-btn active" data-tab="library">Библиотека</button>
+    <button class="tab-btn active" data-tab="add">Добавить игру</button>
+    <button class="tab-btn" data-tab="library">Библиотека</button>
     <button class="tab-btn" data-tab="deals">Скидки</button>
     <button class="tab-btn" data-tab="wishlist">Желаемое <span class="badge" id="wishlist-count">0</span></button>
   </nav>
 
+  <!-- ВКЛАДКА: ДОБАВИТЬ ИГРУ -->
+  <section id="view-add" class="tab-content active">
+    <form class="game-form strict-form">
+      <h2>Новая запись в библиотеку</h2>
+      <div class="form-group">
+        <label for="input-name">Название</label>
+        <input type="text" id="input-name" maxlength="35" required>
+      </div>
+      <div class="form-group">
+        <label for="input-genre">Жанр</label>
+        <select id="input-genre" required>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="input-hours">Часы</label>
+        <input type="number" id="input-hours" min="0" required>
+      </div>
+      <div class="form-group">
+        <label for="input-score">Оценка (1-10)</label>
+        <input type="number" id="input-score" min="1" max="10" required>
+      </div>
+      <div class="form-group">
+        <label for="input-review">Краткий отзыв</label>
+        <textarea id="input-review" rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
+    </form>
+  </section>
+
   <!-- ВКЛАДКА: БИБЛИОТЕКА -->
-  <section id="view-library" class="tab-content active">
+  <section id="view-library" class="tab-content hidden">
     <div class="controls-panel">
       <div class="filters">
         <select id="filter-genre">
@@ -50,55 +81,12 @@
         </select>
         <label class="checkbox-label">
           <input type="checkbox" id="filter-fav">
-          Только избранное ❤️
+          Только избранное ⭐
         </label>
       </div>
-      <button class="btn-primary" id="btn-add-mode">+ Добавить игру</button>
     </div>
-
-    <div id="add-form-container" class="hidden">
-      <form class="game-form strict-form">
-        <h3>Новая запись</h3>
-        <div class="form-grid">
-          <div class="form-group full-width">
-            <label for="input-name">Название (макс. 35 симв.)</label>
-            <input type="text" id="input-name" maxlength="35" required placeholder="Например: Elden Ring">
-          </div>
-          <div class="form-group">
-            <label for="input-genre">Жанр</label>
-            <select id="input-genre" required>
-              <option value="RPG">RPG</option>
-              <option value="Action">Action</option>
-              <option value="Strategy">Strategy</option>
-              <option value="Indie">Indie</option>
-              <option value="Shooter">Shooter</option>
-              <option value="Adventure">Adventure</option>
-              <option value="Simulation">Simulation</option>
-              <option value="Puzzle">Puzzle</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="input-hours">Часы</label>
-            <input type="number" id="input-hours" min="0" required>
-          </div>
-          <div class="form-group">
-            <label for="input-score">Оценка</label>
-            <input type="number" id="input-score" min="1" max="10" required>
-          </div>
-          <div class="form-group full-width">
-            <label for="input-review">Краткий отзыв</label>
-            <textarea id="input-review" rows="2" placeholder="Пара слов об игре..."></textarea>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">Сохранить</button>
-          <button type="button" class="btn-secondary" id="btn-cancel-add">Отмена</button>
-        </div>
-      </form>
-    </div>
-
     <ul class="grid-list" id="list-library"></ul>
-    <p id="empty-msg" class="hidden empty-state">В библиотеке пока ничего нет.</p>
+    <p id="empty-msg" class="hidden empty-state">В библиотеке пока ничего нет. Добавь первую игру.</p>
   </section>
 
   <!-- ВКЛАДКА: СКИДКИ -->
@@ -122,7 +110,7 @@
     <div class="deals-state" id="deals-state" data-state="idle">
       <p class="state-idle">Нажми кнопку для загрузки актуальных предложений.</p>
       <p class="state-loading">Ищем лучшие цены…</p>
-      <p class="state-error">Ошибка сети. Показаны резервные данные.</p>
+      <p class="state-error">Ошибка сети. Попробуй позже.</p>
     </div>
     <ul class="grid-list deals-grid" id="list-deals"></ul>
   </section>
