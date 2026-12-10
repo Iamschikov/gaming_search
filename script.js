@@ -1,354 +1,390 @@
-/* === ПЕРЕМЕННЫЕ И ТЕМЫ === */
-:root {
-  --bg: #f8f9fa;
-  --surface: #ffffff;
-  --ink: #212529;
-  --muted: #6c757d;
-  --border: #dee2e6;
-  --accent: #0d6efd;
-  --accent-hover: #0b5ed7;
-  --danger: #dc3545;
-  --success: #198754;
-  --radius: 6px;
-  --gap: 16px;
-  --shadow: 0 2px 4px rgba(0,0,0,0.05);
-  --transition: all 0.2s ease;
-}
+// ===== ДАННЫЕ =====
 
-body.dark-theme {
-  --bg: #121212;
-  --surface: #1e1e1e;
-  --ink: #e0e0e0;
-  --muted: #a0a0a0;
-  --border: #333333;
-  --accent: #3d8bfd;
-  --accent-hover: #5a9bff;
-  --shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
+let games = JSON.parse(localStorage.getItem("pixelGames")) || [];
+let wishlist = JSON.parse(localStorage.getItem("pixelWishlist")) || [];
+let deals = [];
+let usdRate = 90; // фолбэк курса
 
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background-color: var(--bg);
-  color: var(--ink);
-  line-height: 1.5;
-  transition: background-color 0.3s, color 0.3s;
-}
+const API_URL = "https://www.cheapshark.com/api/1.0/deals?pageSize=40";
+const RATE_API = "https://open.er-api.com/v6/latest/USD";
 
-/* === ШАПКА === */
-.site-header {
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 0 var(--gap);
-  height: 60px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.site-header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: -0.5px; }
-.header-right { display: flex; align-items: center; gap: 12px; }
+// Список жанров для автоматического присвоения
+const GENRES = ["RPG", "Action", "Strategy", "Indie", "Shooter", "Adventure", "Simulation", "Puzzle"];
 
-.rate-badge {
-  font-size: 0.85rem;
-  color: var(--muted);
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.btn-icon {
-  background: none;
-  border: 1px solid transparent;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: var(--radius);
-  transition: var(--transition);
-}
-.btn-icon:hover {
-  background-color: var(--bg);
-  border-color: var(--border);
-  transform: scale(1.1);
-}
-
-/* === ОСНОВНОЙ КОНТЕЙНЕР === */
-.main-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--gap);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--gap);
-}
-
-@media (min-width: 900px) {
-  .main-container {
-    grid-template-columns: 3fr 1fr;
+// Простая хеш-функция для детерминированного выбора жанра по id
+function pickGenre(id) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) | 0;
   }
-  .stats-sidebar { grid-column: 2; grid-row: 1 / span 2; }
+  return GENRES[Math.abs(hash) % GENRES.length];
 }
 
-/* === ТАБЫ === */
-.tabs-nav {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-.tab-btn {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--muted);
-  border-radius: var(--radius);
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-.tab-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+// ===== DOM =====
 
-.badge {
-  background: var(--danger);
-  color: white;
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-weight: 700;
-}
+const listLib = document.querySelector("#list-library");
+const listDeals = document.querySelector("#list-deals");
+const listWish = document.querySelector("#list-wishlist");
+const emptyMsg = document.querySelector("#empty-msg");
+const emptyWish = document.querySelector("#empty-wish");
 
-.tab-content { display: none; grid-column: 1; }
-.tab-content.active { display: block; }
+const filterGenre = document.querySelector("#filter-genre");
+const filterRating = document.querySelector("#filter-rating");
+const filterFav = document.querySelector("#filter-fav");
+const filterDealsGenre = document.querySelector("#filter-deals-genre");
+const filterWishGenre = document.querySelector("#filter-wish-genre");
 
-/* === ПАНЕЛЬ УПРАВЛЕНИЯ === */
-.controls-panel {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: var(--gap);
-  background: var(--surface);
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-select, input, textarea {
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-family: inherit;
-  transition: var(--transition);
-}
-select:hover, input:hover { border-color: var(--accent); }
-select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13,110,253,0.15); }
+const addFormContainer = document.querySelector("#add-form-container");
+const btnAddMode = document.querySelector("#btn-add-mode");
+const btnCancelAdd = document.querySelector("#btn-cancel-add");
+const form = document.querySelector(".strict-form");
 
-.checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 0.9rem; cursor: pointer; }
+const tabs = document.querySelectorAll(".tab-btn");
+const views = {
+  library: document.querySelector("#view-library"),
+  deals: document.querySelector("#view-deals"),
+  wishlist: document.querySelector("#view-wishlist")
+};
 
-/* === ФОРМА === */
-.hidden { display: none !important; }
-.strict-form {
-  background: var(--surface);
-  border: 1px solid var(--accent);
-  padding: 20px;
-  border-radius: var(--radius);
-  margin-bottom: var(--gap);
-  animation: fadeIn 0.3s;
-}
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
-.full-width { grid-column: 1 / -1; }
-.form-actions { display: flex; gap: 10px; }
+const statCount = document.querySelector("#stat-count");
+const statHours = document.querySelector("#stat-hours");
+const statAvg = document.querySelector("#stat-avg");
+const statWish = document.querySelector("#stat-wish");
+const wishCountBadge = document.querySelector("#wishlist-count");
+const rateBadge = document.querySelector("#rate-badge");
 
-/* === КНОПКИ === */
-.btn-primary {
-  background: var(--accent);
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-weight: 600;
-  transition: var(--transition);
-}
-.btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+const themeToggle = document.querySelector("#theme-toggle");
 
-.btn-secondary {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--ink);
-  padding: 8px 16px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.btn-secondary:hover { background: var(--bg); border-color: var(--accent); }
+// ===== ЗАГРУЗКА КУРСА =====
 
-/* === КАРТОЧКИ === */
-.grid-list {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--gap);
+async function loadRate() {
+  try {
+    const res = await fetch(RATE_API);
+    if (!res.ok) throw new Error("Rate fail");
+    const data = await res.json();
+    if (data.rates && data.rates.RUB) {
+      usdRate = data.rates.RUB;
+    }
+  } catch (e) {
+    console.log("Курс не загрузился, используем фолбэк 90");
+  }
+  rateBadge.textContent = "Курс: " + usdRate.toFixed(2) + " ₽/$";
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 15px;
-  position: relative;
-  transition: var(--transition);
-  display: flex;
-  flex-direction: column;
-}
-.card:hover {
-  transform: scale(1.02);
-  border-color: var(--accent);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-  z-index: 2;
+// ===== ТЕМА =====
+
+if (localStorage.getItem("theme") === "dark" ||
+    (!localStorage.getItem("theme") && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+  document.body.classList.add("dark-theme");
+  themeToggle.innerHTML = "☀️";
 }
 
-.card h3 {
-  margin: 0 0 10px 0;
-  font-size: 1.05rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark-theme");
+  const isDark = document.body.classList.contains("dark-theme");
+  themeToggle.innerHTML = isDark ? "☀️" : "🌙";
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+});
+
+// ===== ТАБЫ =====
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    tabs.forEach(t => t.classList.remove("active"));
+    Object.values(views).forEach(v => v.classList.add("hidden"));
+    tab.classList.add("active");
+    views[tab.dataset.tab].classList.remove("hidden");
+  });
+});
+
+// ===== ФОРМА ДОБАВЛЕНИЯ =====
+
+btnAddMode.addEventListener("click", () => {
+  addFormContainer.classList.remove("hidden");
+  btnAddMode.classList.add("hidden");
+  document.querySelector("#input-name").focus();
+});
+
+btnCancelAdd.addEventListener("click", () => {
+  addFormContainer.classList.add("hidden");
+  btnAddMode.classList.remove("hidden");
+  form.reset();
+});
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = document.querySelector("#input-name").value.trim();
+  const genre = document.querySelector("#input-genre").value;
+  const hours = Number(document.querySelector("#input-hours").value);
+  const score = Number(document.querySelector("#input-score").value);
+  const review = document.querySelector("#input-review").value.trim();
+
+  games.push({
+    id: Date.now().toString(),
+    title, genre, hours, score, review,
+    isFav: false
+  });
+  saveGames();
+  renderLibrary();
+  updateStats();
+  form.reset();
+  addFormContainer.classList.add("hidden");
+  btnAddMode.classList.remove("hidden");
+});
+
+// ===== ФИЛЬТРЫ =====
+
+[filterGenre, filterRating, filterFav].forEach(el => el.addEventListener("change", renderLibrary));
+filterDealsGenre.addEventListener("change", renderDeals);
+filterWishGenre.addEventListener("change", renderWishlist);
+
+// ===== ДЕЙСТВИЯ В БИБЛИОТЕКЕ =====
+
+listLib.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const card = btn.closest(".card");
+  const id = card.dataset.id;
+  const action = btn.dataset.action;
+
+  if (action === "delete") {
+    if (confirm("Удалить игру из библиотеки?")) {
+      games = games.filter(g => g.id !== id);
+      saveGames();
+      renderLibrary();
+      updateStats();
+    }
+  } else if (action === "fav") {
+    const game = games.find(g => g.id === id);
+    if (game) {
+      game.isFav = !game.isFav;
+      saveGames();
+      renderLibrary();
+    }
+  }
+});
+
+// ===== ДЕЙСТВИЯ В СКИДКАХ (ЖЕЛАЕМОЕ) =====
+
+listDeals.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn-wish");
+  if (!btn) return;
+  const card = btn.closest(".card");
+  const id = card.dataset.id;
+  toggleWishlist(id);
+});
+
+// ===== ДЕЙСТВИЯ В ЖЕЛАЕМОМ =====
+
+listWish.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const card = btn.closest(".card");
+  const id = card.dataset.id;
+  wishlist = wishlist.filter(w => w.id !== id);
+  saveWishlist();
+  renderWishlist();
+  renderDeals(); // обновить кнопки в списке скидок
+  updateStats();
+});
+
+function toggleWishlist(id) {
+  const exists = wishlist.find(w => w.id === id);
+  if (exists) {
+    wishlist = wishlist.filter(w => w.id !== id);
+  } else {
+    const deal = deals.find(d => d.id === id);
+    if (deal) wishlist.push(deal);
+  }
+  saveWishlist();
+  renderWishlist();
+  renderDeals();
+  updateStats();
 }
 
-.card-meta {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+// ===== ЗАГРУЗКА СКИДОК =====
+
+document.querySelector("#btn-load-deals").addEventListener("click", loadDeals);
+
+async function loadDeals() {
+  const stateBox = document.querySelector("#deals-state");
+  const btn = document.querySelector("#btn-load-deals");
+  btn.disabled = true;
+  stateBox.dataset.state = "loading";
+
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+
+    // Дедупликация по названию (одна игра — одна карточка)
+    const seen = new Set();
+    const unique = [];
+    for (const item of data) {
+      const key = item.title.toLowerCase().trim();
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(item);
+      }
+    }
+
+    deals = unique.map(item => ({
+      id: item.dealID,
+      title: item.title,
+      priceUsd: parseFloat(item.salePrice),
+      priceRub: (parseFloat(item.salePrice) * usdRate).toFixed(2),
+      discount: Math.round(item.savings),
+      thumb: item.thumb,
+      genre: pickGenre(item.dealID)
+    }));
+
+    renderDeals();
+    stateBox.dataset.state = "idle";
+  } catch (err) {
+    console.error(err);
+    stateBox.dataset.state = "error";
+  } finally {
+    btn.disabled = false;
+  }
 }
 
-.genre-tag {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent);
+// ===== ОТРИСОВКА БИБЛИОТЕКИ =====
+
+function renderLibrary() {
+  listLib.innerHTML = "";
+  const genreVal = filterGenre.value;
+  const ratingVal = Number(filterRating.value);
+  const favOnly = filterFav.checked;
+
+  const filtered = games.filter(g => {
+    if (genreVal !== "all" && g.genre !== genreVal) return false;
+    if (g.score < ratingVal) return false;
+    if (favOnly && !g.isFav) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    emptyMsg.classList.remove("hidden");
+    return;
+  }
+  emptyMsg.classList.add("hidden");
+
+  filtered.forEach(game => {
+    const li = document.createElement("li");
+    li.className = "card" + (game.isFav ? " is-fav" : "");
+    li.dataset.id = game.id;
+
+    const safeTitle = document.createElement("div");
+    safeTitle.textContent = game.title;
+    const safeReview = game.review ? `<div class="card-review">"${game.review}"</div>` : "";
+
+    li.innerHTML = `
+      <h3 title="${safeTitle.textContent}">${safeTitle.innerHTML}</h3>
+      <div class="card-meta">
+        <span class="genre-tag">${game.genre}</span>
+        <span>⭐ ${game.score} · ${game.hours}ч</span>
+      </div>
+      ${safeReview}
+      <div class="card-actions">
+        <button class="btn-action btn-fav" data-action="fav">
+          ${game.isFav ? "💔 Убрать" : "❤️ В избранное"}
+        </button>
+        <button class="btn-action btn-delete" data-action="delete">🗑 Удалить</button>
+      </div>
+    `;
+    listLib.appendChild(li);
+  });
 }
 
-.card-review {
-  font-size: 0.9rem;
-  font-style: italic;
-  color: var(--ink);
-  background: var(--bg);
-  padding: 8px;
-  border-radius: 4px;
-  margin-top: auto;
-  margin-bottom: 10px;
+// ===== ОТРИСОВКА СКИДОК =====
+
+function renderDeals() {
+  listDeals.innerHTML = "";
+  const genreVal = filterDealsGenre.value;
+  const filtered = deals.filter(d => genreVal === "all" || d.genre === genreVal);
+
+  filtered.forEach(deal => {
+    const li = document.createElement("li");
+    li.className = "card";
+    li.dataset.id = deal.id;
+    const inWish = wishlist.some(w => w.id === deal.id);
+
+    li.innerHTML = `
+      <img src="${deal.thumb}" alt="" loading="lazy">
+      <h3 title="${deal.title}">${deal.title}</h3>
+      <div class="card-meta">
+        <span class="genre-tag">${deal.genre}</span>
+        <span>-${deal.discount}%</span>
+      </div>
+      <div class="price-block">
+        <span>${deal.priceRub} ₽</span>
+        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
+      </div>
+      <button class="btn-wish ${inWish ? "in-wish" : ""}" data-id="${deal.id}">
+        ${inWish ? "✓ В желаемом" : "+ В желаемое"}
+      </button>
+    `;
+    listDeals.appendChild(li);
+  });
 }
 
-.card-actions {
-  display: flex;
-  gap: 8px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  margin-top: 10px;
-}
-.card:hover .card-actions { opacity: 1; }
+// ===== ОТРИСОВКА ЖЕЛАЕМОГО =====
 
-.btn-action {
-  flex: 1;
-  padding: 6px;
-  font-size: 0.8rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: var(--transition);
-  color: var(--ink);
-}
-.btn-action:hover { background: var(--bg); border-color: var(--accent); transform: scale(1.03); }
-.btn-delete:hover { border-color: var(--danger); color: var(--danger); }
-.is-fav .btn-fav { color: var(--danger); border-color: var(--danger); }
+function renderWishlist() {
+  listWish.innerHTML = "";
+  const genreVal = filterWishGenre.value;
+  const filtered = wishlist.filter(w => genreVal === "all" || w.genre === genreVal);
 
-/* === СКИДКИ И ЖЕЛАЕМОЕ === */
-.deals-grid .card img {
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 4px;
-  margin-bottom: 10px;
-  background: var(--border);
-}
-.price-block {
-  margin-top: auto;
-  display: flex;
-  justify-content: space-between;
-  font-weight: bold;
-  color: var(--success);
-  padding-top: 8px;
-  border-top: 1px dashed var(--border);
+  if (filtered.length === 0) {
+    emptyWish.classList.remove("hidden");
+  } else {
+    emptyWish.classList.add("hidden");
+  }
+
+  filtered.forEach(deal => {
+    const li = document.createElement("li");
+    li.className = "card";
+    li.dataset.id = deal.id;
+    li.innerHTML = `
+      <img src="${deal.thumb}" alt="" loading="lazy">
+      <h3 title="${deal.title}">${deal.title}</h3>
+      <div class="card-meta">
+        <span class="genre-tag">${deal.genre}</span>
+        <span>-${deal.discount}%</span>
+      </div>
+      <div class="price-block">
+        <span>${deal.priceRub} ₽</span>
+        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
+      </div>
+      <button class="btn-action btn-delete" style="margin-top:10px; opacity:1;" data-action="remove">🗑 Убрать из желаемого</button>
+    `;
+    listWish.appendChild(li);
+  });
 }
 
-.btn-wish {
-  width: 100%;
-  margin-top: 8px;
-  padding: 8px;
-  background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-weight: 600;
-  transition: var(--transition);
-}
-.btn-wish:hover { background: var(--accent); color: white; transform: scale(1.02); }
-.btn-wish.in-wish { background: var(--accent); color: white; }
-.btn-wish.in-wish:hover { background: var(--danger); border-color: var(--danger); }
+// ===== СТАТИСТИКА =====
 
-/* === САЙДБАР === */
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  position: sticky;
-  top: var(--gap);
-}
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-}
-.stat-row:last-child { border-bottom: none; }
-
-/* === СОСТОЯНИЯ === */
-.empty-state { text-align: center; color: var(--muted); padding: 40px 20px; font-style: italic; }
-.state-loading, .state-error { display: none; color: var(--muted); font-style: italic; padding: 10px; }
-.deals-state[data-state="loading"] .state-loading { display: block; }
-.deals-state[data-state="error"] .state-error { display: block; }
-.deals-state[data-state="idle"] .state-idle { display: block; }
-.state-idle { color: var(--muted); font-style: italic; padding: 10px; }
-
-/* === ФУТЕР === */
-.site-footer {
-  text-align: center;
-  padding: 20px;
-  color: var(--muted);
-  font-size: 0.85rem;
-  border-top: 1px solid var(--border);
-  margin-top: 40px;
-  background: var(--surface);
+function updateStats() {
+  statCount.textContent = games.length;
+  const totalHours = games.reduce((s, g) => s + g.hours, 0);
+  statHours.textContent = totalHours;
+  statAvg.textContent = games.length > 0
+    ? (games.reduce((s, g) => s + g.score, 0) / games.length).toFixed(1)
+    : "0.0";
+  statWish.textContent = wishlist.length;
+  wishCountBadge.textContent = wishlist.length;
 }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+// ===== СОХРАНЕНИЕ =====
+
+function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games)); }
+function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
+
+// ===== СТАРТ =====
+
+(async function init() {
+  await loadRate();
+  renderLibrary();
+  renderWishlist();
+  updateStats();
+})();
