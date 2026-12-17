@@ -500,20 +500,18 @@ function renderWishlist() {
   });
 }
 
-// ===== КАРУСЕЛЬ (3 слайда, циклическое перелистывание) =====
+// ===== КАРУСЕЛЬ =====
 
 let carouselIndex = 0;
 let carouselInterval = null;
 const CAROUSEL_INTERVAL_MS = 6500;
 
-// Проверяем, есть ли хотя бы 3 игры с обложкой
 function hasEnoughGamesWithImages() {
   const gamesWithImage = games.filter(g => g.image);
   return gamesWithImage.length >= 3;
 }
 
 function renderCarousel() {
-  // Показываем карусель только если есть 3+ игры с обложкой
   if (!hasEnoughGamesWithImages()) {
     carouselContainer.classList.add("hidden");
     stopCarousel();
@@ -522,14 +520,11 @@ function renderCarousel() {
   
   carouselContainer.classList.remove("hidden");
 
-  // Берём только игры с обложкой
   const gamesWithImage = games.filter(g => g.image);
   const n = gamesWithImage.length;
   
-  // Гарантируем что индекс в пределах
   if (carouselIndex >= n) carouselIndex = 0;
 
-  // Создаём 3 слайда: предыдущий, текущий, следующий
   const prevIndex = (carouselIndex - 1 + n) % n;
   const nextIndex = (carouselIndex + 1) % n;
   
@@ -555,7 +550,6 @@ function renderCarousel() {
 
   carouselTrack.innerHTML = slidesHtml;
 
-  // Точки — по количеству игр с обложкой
   const dotsHtml = gamesWithImage.map((_, i) =>
     `<button class="carousel-dot ${i === carouselIndex ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
   ).join('');
