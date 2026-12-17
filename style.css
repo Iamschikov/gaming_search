@@ -120,25 +120,27 @@ body.dark-theme {
   color: white;
 }
 
-/* === ВКЛАДКИ — КОМПАКТНЫЕ И НЕПРОЗРАЧНЫЕ === */
+/* === ВКЛАДКИ — КОМПАКТНЫЕ, ФИКСИРОВАННАЯ ВЫСОТА === */
 .tabs-nav {
   background: var(--surface);
   border-bottom: 2px solid var(--accent);
-  padding: 6px var(--gap);
+  padding: 8px var(--gap);
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: nowrap;
   position: sticky;
   top: var(--header-height);
   z-index: 99;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
   justify-content: center;
+  align-items: center;
 }
 
 .tab-btn {
   background: transparent;
   border: 2px solid transparent;
-  padding: 8px 18px;
+  padding: 0 18px;
+  height: 42px;
   cursor: pointer;
   font-weight: 600;
   color: var(--muted);
@@ -152,6 +154,7 @@ body.dark-theme {
   position: relative;
   overflow: hidden;
   white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .tab-btn::before {
@@ -180,10 +183,9 @@ body.dark-theme {
 .tab-btn:hover:not(.active) {
   border-color: var(--accent);
   color: var(--accent);
-  transform: translateY(-2px);
 }
 
-/* === ОСНОВНОЙ КОНТЕЙНЕР — ЦЕНТРИРОВАН === */
+/* === ОСНОВНОЙ КОНТЕЙНЕР === */
 .main-container {
   max-width: 1100px;
   margin: 0 auto;
@@ -265,6 +267,7 @@ body.dark-theme {
 
 select, input:not([type="file"]), textarea {
   padding: 10px 14px;
+  height: 42px;
   border: 2px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
@@ -273,6 +276,12 @@ select, input:not([type="file"]), textarea {
   font-size: 0.95rem;
   width: 100%;
   transition: var(--transition);
+}
+
+textarea {
+  height: auto;
+  min-height: 42px;
+  resize: vertical;
 }
 
 select:hover, input:hover, textarea:hover {
@@ -309,48 +318,53 @@ select.input-error, input.input-error, textarea.input-error {
   white-space: nowrap;
 }
 
-/* Поле загрузки изображения */
-.file-upload-label {
+/* Компактная кнопка загрузки */
+.file-upload-compact {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 24px;
-  border: 2px dashed var(--border);
+  padding: 0 14px;
+  height: 42px;
+  border: 2px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
   cursor: pointer;
   transition: var(--transition);
-  text-align: center;
+  font-size: 0.95rem;
+  color: var(--muted);
+  box-sizing: border-box;
 }
 
-.file-upload-label:hover {
+.file-upload-compact:hover {
   border-color: var(--accent);
   background: rgba(66, 153, 225, 0.05);
+  color: var(--ink);
 }
 
-.file-upload-icon { font-size: 2rem; }
-.file-upload-text { font-weight: 600; color: var(--ink); }
-.file-upload-hint { font-size: 0.85rem; color: var(--muted); }
+.file-upload-icon-small { font-size: 1.1rem; }
+.file-upload-text-small { font-weight: 500; }
 
-.file-upload-preview {
+/* Превью картинки — без чёрных полей */
+.file-upload-preview-compact {
   margin-top: 12px;
-  width: 100%;
   display: none;
   border-radius: var(--radius);
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;
+  max-width: 280px;
 }
 
-.file-upload-preview img {
+.file-upload-preview-compact img {
   width: 100%;
-  max-height: 160px;
-  object-fit: cover;
+  height: auto;
+  max-height: 180px;
+  object-fit: contain;
   display: block;
+  background: transparent;
+  border-radius: var(--radius);
 }
 
-.file-upload-preview.has-image { display: block; }
+.file-upload-preview-compact.has-image { display: block; }
 
 .checkbox-label {
   display: flex;
@@ -373,6 +387,7 @@ select.input-error, input.input-error, textarea.input-error {
 .search-box { min-width: 200px; }
 .search-box input {
   padding: 10px 14px;
+  height: 42px;
   border: 2px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
@@ -415,6 +430,7 @@ select.input-error, input.input-error, textarea.input-error {
   color: white;
   border: none;
   padding: 12px 24px;
+  height: 42px;
   border-radius: var(--radius);
   cursor: pointer;
   font-weight: 600;
@@ -423,6 +439,7 @@ select.input-error, input.input-error, textarea.input-error {
   font-family: inherit;
   font-size: 0.95rem;
   box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
+  box-sizing: border-box;
 }
 
 .btn-primary:hover {
@@ -756,7 +773,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 2px 6px rgba(66, 153, 225, 0.4);
 }
 
-/* === КАРУСЕЛЬ (3 слайда, центральная подсвечена) === */
+/* === КАРУСЕЛЬ === */
 .carousel-container {
   margin-top: var(--gap);
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
@@ -803,7 +820,6 @@ input[type="range"]::-moz-range-thumb {
   transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   flex-shrink: 0;
   border: 2px solid var(--border);
-  /* Боковые — затемнены */
   opacity: 0.4;
   transform: scale(0.85);
   filter: brightness(0.6);
@@ -823,17 +839,6 @@ input[type="range"]::-moz-range-thumb {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.carousel-slide-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3rem;
-  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
-  color: white;
 }
 
 .carousel-slide-info {
