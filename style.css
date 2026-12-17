@@ -14,7 +14,6 @@
   --shadow: 0 4px 6px rgba(0,0,0,0.07);
   --transition: all 0.2s ease;
   --header-height: 64px;
-  --tabs-height: 44px;
 }
 
 body.dark-theme {
@@ -120,56 +119,46 @@ body.dark-theme {
   color: white;
 }
 
-/* === ВКЛАДКИ — КОМПАКТНЫЕ, ФИКСИРОВАННАЯ ВЫСОТА === */
+/* === ВКЛАДКИ === */
 .tabs-nav {
-  background: var(--surface);
-  border-bottom: 2px solid var(--accent);
-  padding: 8px var(--gap);
   display: flex;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: nowrap;
   position: sticky;
   top: var(--header-height);
   z-index: 99;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
   justify-content: center;
   align-items: center;
+  width: 100%;
+  padding: 12px var(--gap);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .tab-btn {
   background: transparent;
   border: 2px solid transparent;
-  padding: 0 18px;
+  padding: 0 20px;
   height: 42px;
   cursor: pointer;
   font-weight: 600;
   color: var(--muted);
   border-radius: var(--radius);
-  transition: var(--transition);
+  transition: all 0.25s ease;
   display: flex;
   align-items: center;
   gap: 8px;
   font-family: inherit;
   font-size: 0.9rem;
-  position: relative;
-  overflow: hidden;
   white-space: nowrap;
   box-sizing: border-box;
 }
 
-.tab-btn::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 3px;
-  background: var(--accent);
-  transition: var(--transition);
-  transform: translateX(-50%);
+.tab-btn:hover {
+  color: var(--accent);
+  transform: translateY(-2px) scale(1.05);
 }
-
-.tab-btn:hover::before { width: 80%; }
 
 .tab-btn.active {
   background: linear-gradient(135deg, var(--accent) 0%, #667eea 100%);
@@ -178,11 +167,9 @@ body.dark-theme {
   box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
 }
 
-.tab-btn.active::before { width: 100%; }
-
-.tab-btn:hover:not(.active) {
-  border-color: var(--accent);
-  color: var(--accent);
+.tab-btn.active:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 16px rgba(66, 153, 225, 0.4);
 }
 
 /* === ОСНОВНОЙ КОНТЕЙНЕР === */
@@ -218,13 +205,13 @@ body.dark-theme {
   grid-column: 2;
   grid-row: 1;
   position: sticky;
-  top: calc(var(--header-height) + var(--tabs-height) + var(--gap));
+  top: calc(var(--header-height) + 60px);
   height: fit-content;
 }
 
 .hidden { display: none !important; }
 
-/* === ФОРМА ДОБАВЛЕНИЯ === */
+/* === ФОРМА === */
 .add-section {
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
   border: 2px solid var(--accent);
@@ -265,6 +252,7 @@ body.dark-theme {
   gap: 4px;
 }
 
+/* Поля ввода и select — стилизация option для тёмной темы */
 select, input:not([type="file"]), textarea {
   padding: 10px 14px;
   height: 42px;
@@ -276,6 +264,18 @@ select, input:not([type="file"]), textarea {
   font-size: 0.95rem;
   width: 100%;
   transition: var(--transition);
+}
+
+/* Стили для выпадающего списка в тёмной теме */
+select option {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px;
+}
+
+body.dark-theme select option {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 textarea {
@@ -318,7 +318,7 @@ select.input-error, input.input-error, textarea.input-error {
   white-space: nowrap;
 }
 
-/* Компактная кнопка загрузки */
+/* Кнопка загрузки */
 .file-upload-compact {
   display: flex;
   align-items: center;
@@ -344,7 +344,6 @@ select.input-error, input.input-error, textarea.input-error {
 .file-upload-icon-small { font-size: 1.1rem; }
 .file-upload-text-small { font-weight: 500; }
 
-/* Превью картинки — без чёрных полей */
 .file-upload-preview-compact {
   margin-top: 12px;
   display: none;
@@ -443,7 +442,7 @@ select.input-error, input.input-error, textarea.input-error {
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.03);
   box-shadow: 0 6px 20px rgba(66, 153, 225, 0.4);
 }
 
@@ -660,7 +659,7 @@ select.input-error, input.input-error, textarea.input-error {
   box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
 }
 
-/* Сайдбар статистики */
+/* Сайдбар */
 .stat-card {
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
   border: 2px solid var(--border);
@@ -773,7 +772,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 2px 6px rgba(66, 153, 225, 0.4);
 }
 
-/* === КАРУСЕЛЬ === */
+/* === КАРУСЕЛЬ (ГОРИЗОНТАЛЬНАЯ, ОБЛОЖКА ПОЛНОСТЬЮ) === */
 .carousel-container {
   margin-top: var(--gap);
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
@@ -781,7 +780,7 @@ input[type="range"]::-moz-range-thumb {
   border-radius: var(--radius);
   padding: var(--gap);
   box-shadow: var(--shadow);
-  max-width: 700px;
+  max-width: 800px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -808,11 +807,13 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
   padding: 10px 0;
   justify-content: center;
+  align-items: center;
 }
 
+/* Боковые слайды — меньше и тусклее */
 .carousel-slide {
-  width: 200px;
-  height: 240px;
+  width: 160px;
+  height: 180px;
   border-radius: var(--radius);
   position: relative;
   overflow: hidden;
@@ -820,12 +821,15 @@ input[type="range"]::-moz-range-thumb {
   transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   flex-shrink: 0;
   border: 2px solid var(--border);
-  opacity: 0.4;
-  transform: scale(0.85);
-  filter: brightness(0.6);
+  opacity: 0.35;
+  transform: scale(0.75);
+  filter: brightness(0.5);
 }
 
+/* Центральный слайд — большой, горизонтальный */
 .carousel-slide.active {
+  width: 360px;
+  height: 200px;
   opacity: 1;
   transform: scale(1);
   filter: brightness(1);
@@ -834,11 +838,13 @@ input[type="range"]::-moz-range-thumb {
   z-index: 2;
 }
 
+/* Картинка видна полностью, без обрезки */
 .carousel-slide-bg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+  background: var(--bg);
 }
 
 .carousel-slide-info {
@@ -846,8 +852,8 @@ input[type="range"]::-moz-range-thumb {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 14px;
-  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
+  padding: 12px;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 70%, transparent 100%);
   color: white;
   pointer-events: none;
 }
@@ -929,7 +935,7 @@ input[type="range"]::-moz-range-thumb {
 
 .carousel-dot:hover:not(.active) { background: var(--muted); }
 
-/* Таймер-полоска */
+/* Таймер */
 .carousel-timer-bar {
   height: 3px;
   background: var(--border);
