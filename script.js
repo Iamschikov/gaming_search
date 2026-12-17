@@ -44,7 +44,6 @@ const statAvg = document.querySelector("#stat-avg");
 const statWish = document.querySelector("#stat-wish");
 
 const carouselTrack = document.querySelector("#carousel-track");
-const carouselDots = document.querySelector("#carousel-dots");
 const btnPrev = document.querySelector(".carousel-prev");
 const btnNext = document.querySelector(".carousel-next");
 const timerBar = document.querySelector("#carousel-timer-bar");
@@ -547,33 +546,6 @@ function renderCarousel() {
   }).join('');
 
   carouselTrack.innerHTML = slidesHtml;
-
-  // Максимум 5 точек, центрированных вокруг текущей игры
-  const maxDots = 5;
-  const dotsCount = Math.min(maxDots, n);
-  
-  let startDot = Math.max(0, carouselIndex - Math.floor(maxDots / 2));
-  let endDot = startDot + dotsCount;
-  
-  if (endDot > n) {
-    endDot = n;
-    startDot = Math.max(0, endDot - dotsCount);
-  }
-
-  const dotsHtml = [];
-  for (let i = startDot; i < endDot; i++) {
-    const isActive = i === carouselIndex;
-    dotsHtml.push(
-      `<button class="carousel-dot ${isActive ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
-    );
-  }
-
-  // Если игр больше 5 и есть ещё игры после показанных точек
-  if (n > maxDots && endDot < n) {
-    dotsHtml.push('<span style="color: var(--muted); font-size: 0.8rem; padding: 0 4px;">…</span>');
-  }
-
-  carouselDots.innerHTML = dotsHtml.join('');
 }
 
 function nextSlide() {
@@ -624,16 +596,6 @@ if (btnPrev) {
 if (btnNext) {
   btnNext.addEventListener('click', () => {
     nextSlide();
-    startCarousel();
-  });
-}
-
-if (carouselDots) {
-  carouselDots.addEventListener('click', (e) => {
-    const dot = e.target.closest('.carousel-dot');
-    if (!dot) return;
-    carouselIndex = Number(dot.dataset.index);
-    renderCarousel();
     startCarousel();
   });
 }
