@@ -219,13 +219,11 @@ function readFileAsDataURL(file) {
   });
 }
 
-// ===== ПОИСК =====
+// ===== ПОИСК И ФИЛЬТРЫ =====
 
 if (searchInput) {
   searchInput.addEventListener("input", renderLibrary);
 }
-
-// ===== ФИЛЬТРЫ =====
 
 filterGenre.addEventListener("change", renderLibrary);
 
@@ -529,7 +527,7 @@ function renderCarousel() {
   const nextIndex = (carouselIndex + 1) % n;
   
   const order = [prevIndex, carouselIndex, nextIndex];
-  const labels = ['side-left', 'active', 'side-right'];
+  const labels = ['side', 'active', 'side'];
 
   const slidesHtml = order.map((gameIdx, pos) => {
     const game = gamesWithImage[gameIdx];
@@ -550,11 +548,32 @@ function renderCarousel() {
 
   carouselTrack.innerHTML = slidesHtml;
 
-  const dotsHtml = gamesWithImage.map((_, i) =>
-    `<button class="carousel-dot ${i === carouselIndex ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
-  ).join('');
+  // Максимум 5 точек, центрированных вокруг текущей игры
+  const maxDots = 5;
+  const dotsCount = Math.min(maxDots, n);
+  
+  let startDot = Math.max(0, carouselIndex - Math.floor(maxDots / 2));
+  let endDot = startDot + dotsCount;
+  
+  if (endDot > n) {
+    endDot = n;
+    startDot = Math.max(0, endDot - dotsCount);
+  }
 
-  carouselDots.innerHTML = dotsHtml;
+  const dotsHtml = [];
+  for (let i = startDot; i < endDot; i++) {
+    const isActive = i === carouselIndex;
+    dotsHtml.push(
+      `<button class="carousel-dot ${isActive ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
+    );
+  }
+
+  // Если игр больше 5 и есть ещё игры после показанных точек
+  if (n > maxDots && endDot < n) {
+    dotsHtml.push('<span style="color: var(--muted); font-size: 0.8rem; padding: 0 4px;">…</span>');
+  }
+
+  carouselDots.innerHTML = dotsHtml.join('');
 }
 
 function nextSlide() {
