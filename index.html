@@ -64,14 +64,14 @@
             <label for="input-review">Отзыв</label>
             <textarea id="input-review" rows="2"></textarea>
           </div>
-          <div class="form-group full-width">
-            <label class="file-upload-label" for="input-image">
-              <span class="file-upload-icon">📷</span>
-              <span class="file-upload-text">Выбрать обложку игры</span>
-              <span class="file-upload-hint">(необязательно)</span>
+          <div class="form-group">
+            <label for="input-image">Обложка игры</label>
+            <label class="file-upload-compact" for="input-image">
+              <span class="file-upload-icon-small">📷</span>
+              <span class="file-upload-text-small">Выбрать файл</span>
             </label>
             <input type="file" id="input-image" accept="image/*" hidden>
-            <div class="file-upload-preview" id="image-preview"></div>
+            <div class="file-upload-preview-compact" id="image-preview"></div>
           </div>
           <div class="form-actions full-width">
             <span class="form-error-summary" id="form-error-summary"></span>
@@ -81,7 +81,7 @@
       </div>
     </div>
 
-    <!-- Карусель игр (показывается только при 3+ играх с обложкой) -->
+    <!-- Карусель игр -->
     <div class="carousel-container hidden" id="carousel-container">
       <h3 class="carousel-title">Моя коллекция</h3>
       <div class="carousel-wrapper">
