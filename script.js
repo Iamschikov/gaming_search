@@ -34,6 +34,9 @@ const filterWishGenre = document.querySelector("#filter-wish-genre");
 
 const form = document.querySelector("#main-add-form");
 const themeToggle = document.querySelector("#theme-toggle");
+const btnToggleForm = document.querySelector("#btn-toggle-form");
+const addFormContainer = document.querySelector("#add-form-container");
+const btnCancelAdd = document.querySelector("#btn-cancel-add");
 
 const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
@@ -79,7 +82,25 @@ tabs.forEach(tab => {
     Object.values(views).forEach(v => v.classList.remove("active"));
     tab.classList.add("active");
     views[tab.dataset.tab].classList.add("active");
+    
+    // Скрываем форму при переключении вкладок
+    addFormContainer.classList.add("hidden");
+    btnToggleForm.classList.remove("hidden");
   });
+});
+
+// ===== ПОКАЗАТЬ/СКРЫТЬ ФОРМУ =====
+
+btnToggleForm.addEventListener("click", () => {
+  addFormContainer.classList.remove("hidden");
+  btnToggleForm.classList.add("hidden");
+  document.querySelector("#input-name").focus();
+});
+
+btnCancelAdd.addEventListener("click", () => {
+  addFormContainer.classList.add("hidden");
+  btnToggleForm.classList.remove("hidden");
+  form.reset();
 });
 
 // ===== ФОРМА ДОБАВЛЕНИЯ =====
@@ -111,6 +132,8 @@ form.addEventListener("submit", (e) => {
   updateStats();
   
   form.reset();
+  addFormContainer.classList.add("hidden");
+  btnToggleForm.classList.remove("hidden");
   titleInput.focus();
 });
 
@@ -283,7 +306,6 @@ function renderLibrary() {
     const safeTitle = document.createElement("div");
     safeTitle.textContent = game.title;
     
-    // Отзыв с возможностью раскрытия
     const safeReview = game.review 
       ? `<div class="card-review" title="Нажми, чтобы раскрыть">"${game.review}"</div>` 
       : "";
@@ -299,111 +321,4 @@ function renderLibrary() {
         <button class="btn-action btn-fav" data-action="fav">
           ${game.isFav ? "★ В избранном" : "☆ В избранное"}
         </button>
-        <button class="btn-action btn-delete" data-action="delete">🗑 Удалить</button>
-      </div>
-    `;
-    
-    // Обработчик клика по отзыву (раскрытие/сворачивание)
-    const reviewEl = li.querySelector(".card-review");
-    if (reviewEl) {
-      reviewEl.addEventListener("click", (e) => {
-        e.stopPropagation();
-        reviewEl.classList.toggle("expanded");
-      });
-    }
-    
-    listLib.appendChild(li);
-  });
-}
-
-// ===== ОТРИСОВКА СКИДОК =====
-
-function renderDeals() {
-  listDeals.innerHTML = "";
-  const genreVal = filterDealsGenre.value;
-  const filtered = deals.filter(d => genreVal === "all" || d.genre === genreVal);
-
-  filtered.forEach(deal => {
-    const li = document.createElement("li");
-    li.className = "card";
-    li.dataset.id = deal.id;
-    const inWish = wishlist.some(w => w.id === deal.id);
-
-    li.innerHTML = `
-      <img src="${deal.thumb}" alt="" loading="lazy">
-      <h3 title="${deal.title}">${deal.title}</h3>
-      <div class="card-meta">
-        <span class="genre-tag">${deal.genre}</span>
-        <span style="color:var(--danger)">-${deal.discount}%</span>
-      </div>
-      <div class="price-block">
-        <span>${deal.priceRub} ₽</span>
-        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
-      </div>
-      <button class="btn-wish ${inWish ? "in-wish" : ""}" data-id="${deal.id}">
-        ${inWish ? "✓ В желаемом" : "+ В желаемое"}
-      </button>
-    `;
-    listDeals.appendChild(li);
-  });
-}
-
-// ===== ОТРИСОВКА ЖЕЛАЕМОГО =====
-
-function renderWishlist() {
-  listWish.innerHTML = "";
-  const genreVal = filterWishGenre.value;
-  const filtered = wishlist.filter(w => genreVal === "all" || w.genre === genreVal);
-
-  if (filtered.length === 0) {
-    emptyWish.style.display = "block";
-    return;
-  }
-  emptyWish.style.display = "none";
-
-  filtered.forEach(deal => {
-    const li = document.createElement("li");
-    li.className = "card";
-    li.dataset.id = deal.id;
-    
-    li.innerHTML = `
-      <img src="${deal.thumb}" alt="" loading="lazy">
-      <h3 title="${deal.title}">${deal.title}</h3>
-      <div class="card-meta">
-        <span class="genre-tag">${deal.genre}</span>
-        <span style="color:var(--danger)">-${deal.discount}%</span>
-      </div>
-      <div class="price-block">
-        <span>${deal.priceRub} ₽</span>
-        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
-      </div>
-      <button class="btn-action btn-delete" style="margin-top:10px; opacity:1;" data-action="remove">🗑 Убрать</button>
-    `;
-    listWish.appendChild(li);
-  });
-}
-
-// ===== СТАТИСТИКА =====
-
-function updateStats() {
-  statCount.textContent = games.length;
-  const totalHours = games.reduce((s, g) => s + g.hours, 0);
-  statHours.textContent = totalHours;
-  statAvg.textContent = games.length > 0
-    ? (games.reduce((s, g) => s + g.score, 0) / games.length).toFixed(1)
-    : "0.0";
-  statWish.textContent = wishlist.length;
-  wishCountBadge.textContent = wishlist.length;
-}
-
-// ===== СОХРАНЕНИЕ =====
-
-function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games)); }
-function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
-
-// ===== СТАРТ =====
-
-renderLibrary();
-renderWishlist();
-renderDeals();
-updateStats();
+        <button class="btn-action btn-delete" data-action="delete">🗑 Удалить
