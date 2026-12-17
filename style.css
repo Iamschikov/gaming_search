@@ -119,14 +119,16 @@ body.dark-theme {
   color: white;
 }
 
-/* === ВКЛАДКИ === */
+/* === ВКЛАДКИ — НЕПРОЗРАЧНЫЕ С КОНТУРОМ === */
 .tabs-nav {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: nowrap;
   position: sticky;
   top: var(--header-height);
   z-index: 99;
+  max-width: 800px;
+  margin: 0 auto;
   width: 100%;
   padding: 12px var(--gap);
   background: transparent;
@@ -135,15 +137,13 @@ body.dark-theme {
 }
 
 .tab-btn {
-  background: transparent;
-  border: 2px solid transparent;
+  background: var(--surface);
+  border: 2px solid var(--border);
   padding: 0 20px;
   height: 42px;
-  flex: 1;
-  max-width: 280px;
   cursor: pointer;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--ink);
   border-radius: var(--radius);
   transition: all 0.25s ease;
   display: flex;
@@ -154,23 +154,26 @@ body.dark-theme {
   font-size: 0.9rem;
   white-space: nowrap;
   box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
 }
 
 .tab-btn:hover {
+  border-color: var(--accent);
   color: var(--accent);
-  transform: translateY(-2px) scale(1.05);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 4px 8px rgba(66, 153, 225, 0.15);
 }
 
 .tab-btn.active {
   background: linear-gradient(135deg, var(--accent) 0%, #667eea 100%);
   color: white;
   border-color: var(--accent);
-  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
+  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.35);
 }
 
 .tab-btn.active:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 6px 16px rgba(66, 153, 225, 0.4);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 16px rgba(66, 153, 225, 0.45);
 }
 
 /* === ОСНОВНОЙ КОНТЕЙНЕР === */
@@ -212,18 +215,22 @@ body.dark-theme {
 
 .hidden { display: none !important; }
 
-/* === ФОРМА === */
+/* === ФОРМА ДОБАВЛЕНИЯ === */
 .add-section {
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
   border: 2px solid var(--accent);
   border-radius: var(--radius);
-  padding: var(--gap);
+  padding: 20px;
   box-shadow: 0 8px 24px rgba(66, 153, 225, 0.15);
   margin-bottom: var(--gap);
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  transition: max-width 0.3s ease;
 }
 
 .add-container h3 {
-  margin: 0 0 16px 0;
+  margin: 0 0 12px 0;
   font-size: 1.1rem;
   color: var(--accent);
   font-weight: 700;
@@ -231,12 +238,8 @@ body.dark-theme {
 
 .game-form {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-@media (min-width: 700px) {
-  .game-form { grid-template-columns: 1fr 1fr; }
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .full-width { grid-column: 1 / -1; }
@@ -317,15 +320,13 @@ select.input-error, input.input-error, textarea.input-error {
   white-space: nowrap;
 }
 
-/* Кнопка загрузки */
+/* Кнопка загрузки — компактная */
 .file-upload-compact {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   padding: 0 14px;
   height: 42px;
-  width: 100%;
   border: 2px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
@@ -780,9 +781,9 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
   border: 2px solid var(--accent);
   border-radius: var(--radius);
-  padding: var(--gap);
+  padding: 24px;
   box-shadow: var(--shadow);
-  max-width: 800px;
+  max-width: 900px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -813,8 +814,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .carousel-slide {
-  width: 160px;
-  height: 180px;
+  width: 220px;
+  height: 240px;
   border-radius: var(--radius);
   position: relative;
   overflow: hidden;
@@ -823,13 +824,13 @@ input[type="range"]::-moz-range-thumb {
   flex-shrink: 0;
   border: 2px solid var(--border);
   opacity: 0.35;
-  transform: scale(0.75);
+  transform: scale(0.8);
   filter: brightness(0.5);
 }
 
 .carousel-slide.active {
-  width: 360px;
-  height: 200px;
+  width: 480px;
+  height: 260px;
   opacity: 1;
   transform: scale(1);
   filter: brightness(1);
