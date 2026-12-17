@@ -322,3 +322,98 @@ function renderLibrary() {
           ${game.isFav ? "★ В избранном" : "☆ В избранное"}
         </button>
         <button class="btn-action btn-delete" data-action="delete">🗑 Удалить
+        listLib.appendChild(li);
+  });
+}
+
+// ===== ОТРИСОВКА СКИДОК =====
+
+function renderDeals() {
+  listDeals.innerHTML = "";
+  const genreVal = filterDealsGenre.value;
+  const filtered = deals.filter(d => genreVal === "all" || d.genre === genreVal);
+
+  filtered.forEach(deal => {
+    const li = document.createElement("li");
+    li.className = "card";
+    li.dataset.id = deal.id;
+    const inWish = wishlist.some(w => w.id === deal.id);
+
+    li.innerHTML = `
+      <img src="${deal.thumb}" alt="" loading="lazy">
+      <h3 title="${deal.title}">${deal.title}</h3>
+      <div class="card-meta">
+        <span class="genre-tag">${deal.genre}</span>
+        <span style="color:var(--danger)">-${deal.discount}%</span>
+      </div>
+      <div class="price-block">
+        <span>${deal.priceRub} ₽</span>
+        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
+      </div>
+      <button class="btn-wish ${inWish ? "in-wish" : ""}" data-id="${deal.id}">
+        ${inWish ? "✓ В желаемом" : "+ В желаемое"}
+      </button>
+    `;
+    listDeals.appendChild(li);
+  });
+}
+
+// ===== ОТРИСОВКА ЖЕЛАЕМОГО =====
+
+function renderWishlist() {
+  listWish.innerHTML = "";
+  const genreVal = filterWishGenre.value;
+  const filtered = wishlist.filter(w => genreVal === "all" || w.genre === genreVal);
+
+  if (filtered.length === 0) {
+    emptyWish.style.display = "block";
+    return;
+  }
+  emptyWish.style.display = "none";
+
+  filtered.forEach(deal => {
+    const li = document.createElement("li");
+    li.className = "card";
+    li.dataset.id = deal.id;
+    
+    li.innerHTML = `
+      <img src="${deal.thumb}" alt="" loading="lazy">
+      <h3 title="${deal.title}">${deal.title}</h3>
+      <div class="card-meta">
+        <span class="genre-tag">${deal.genre}</span>
+        <span style="color:var(--danger)">-${deal.discount}%</span>
+      </div>
+      <div class="price-block">
+        <span>${deal.priceRub} ₽</span>
+        <span style="color:var(--muted); font-weight:normal; font-size:0.8rem;">$${deal.priceUsd}</span>
+      </div>
+      <button class="btn-action btn-delete" style="margin-top:10px; opacity:1;" data-action="remove">🗑 Убрать</button>
+    `;
+    listWish.appendChild(li);
+  });
+}
+
+// ===== СТАТИСТИКА =====
+
+function updateStats() {
+  statCount.textContent = games.length;
+  const totalHours = games.reduce((s, g) => s + g.hours, 0);
+  statHours.textContent = totalHours;
+  statAvg.textContent = games.length > 0
+    ? (games.reduce((s, g) => s + g.score, 0) / games.length).toFixed(1)
+    : "0.0";
+  statWish.textContent = wishlist.length;
+  wishCountBadge.textContent = wishlist.length;
+}
+
+// ===== СОХРАНЕНИЕ =====
+
+function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games)); }
+function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
+
+// ===== СТАРТ =====
+
+renderLibrary();
+renderWishlist();
+renderDeals();
+updateStats();
