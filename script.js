@@ -32,6 +32,8 @@ const filterWishGenre = document.querySelector("#filter-wish-genre");
 
 const form = document.querySelector("#main-add-form");
 const themeToggle = document.querySelector("#theme-toggle");
+const imageInput = document.querySelector("#input-image");
+const imagePreview = document.querySelector("#image-preview");
 
 const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
@@ -85,6 +87,25 @@ tabs.forEach(tab => {
   });
 });
 
+// ===== ПРЕВЬЮ ИЗОБРАЖЕНИЯ =====
+
+if (imageInput) {
+  imageInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        imagePreview.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
+        imagePreview.classList.add("has-image");
+      };
+      reader.readAsDataURL(file);
+    } else {
+      imagePreview.innerHTML = "";
+      imagePreview.classList.remove("has-image");
+    }
+  });
+}
+
 // ===== ФОРМА ДОБАВЛЕНИЯ =====
 
 form.addEventListener("submit", async (e) => {
@@ -99,9 +120,7 @@ form.addEventListener("submit", async (e) => {
   }
 
   // Читаем изображение
-  const imageInput = document.querySelector("#input-image");
   let imageData = null;
-
   if (imageInput.files && imageInput.files[0]) {
     try {
       imageData = await readFileAsDataURL(imageInput.files[0]);
@@ -129,10 +148,11 @@ form.addEventListener("submit", async (e) => {
   startCarousel();
 
   form.reset();
+  imagePreview.innerHTML = "";
+  imagePreview.classList.remove("has-image");
   titleInput.focus();
 });
 
-// Утилита для чтения файла
 function readFileAsDataURL(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -312,7 +332,6 @@ function renderLibrary() {
     const safeTitle = document.createElement("div");
     safeTitle.textContent = game.title;
 
-    // Изображение или заглушка
     const imgHtml = game.image
       ? `<img class="card-img" src="${game.image}" alt="${game.title}">`
       : "";
@@ -416,11 +435,11 @@ function renderWishlist() {
   });
 }
 
-// ===== КАРУСЕЛЬ ИГР =====
+// ===== КАРУСЕЛЬ ИГР (Барабан) =====
 
 let carouselIndex = 0;
 let carouselInterval = null;
-const CAROUSEL_INTERVAL_MS = 6000;
+const CAROUSEL_INTERVAL_MS = 6500;
 
 function renderCarousel() {
   if (games.length === 0) {
@@ -430,13 +449,20 @@ function renderCarousel() {
     return;
   }
 
+  // Создаём массив индексов для бесконечной прокрутки
+  // Берём последние N игр, текущую и первые N игр
+  const total = games.length;
+  const visibleCount = Math.min(total, 5); // показываем до 5 слайдов одновременно
+  
   const slidesHtml = games.map((game, i) => {
     const bgContent = game.image
       ? `<img class="carousel-slide-bg" src="${game.image}" alt="${game.title}">`
       : `<div class="carousel-slide-placeholder">🎮</div>`;
 
+    const isActive = i === carouselIndex;
+
     return `
-      <div class="carousel-slide ${i === carouselIndex ? 'active' : 'side'} ${i < carouselIndex ? 'side-left' : 'side-right'}" data-index="${i}">
+      <div class="carousel-slide ${isActive ? 'active' : ''}" data-index="${i}">
         ${bgContent}
         <div class="carousel-slide-info">
           <h4 class="carousel-slide-name">${game.title}</h4>
@@ -452,53 +478,73 @@ function renderCarousel() {
 
   carouselTrack.innerHTML = slidesHtml;
 
+  // Точки
   const dotsHtml = games.map((_, i) =>
     `<button class="carousel-dot ${i === carouselIndex ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
   ).join('');
 
   carouselDots.innerHTML = dotsHtml;
-  scrollToSlide(carouselIndex);
+  
+  // Прокручиваем к активному слайду
+  scrollToActiveSlide();
+  
+  // Обновляем классы видимости
+  updateSlideVisibility();
 }
 
-function scrollToSlide(index) {
+function scrollToActiveSlide() {
+  const slides = carouselTrack.querySelectorAll('.carousel-slide');
+  if (slides.length === 0 || !slides[carouselIndex]) return;
+  
+  const activeSlide = slides[carouselIndex];
+  const trackRect = carouselTrack.getBoundingClientRect();
+  const slideRect = activeSlide.getBoundingClientRect();
+  
+  // Центрируем активный слайд
+  const scrollLeft = activeSlide.offsetLeft 
+    - (carouselTrack.offsetWidth / 2) 
+    + (activeSlide.offsetWidth / 2);
+  
+  carouselTrack.scrollTo({
+    left: Math.max(0, scrollLeft),
+    behavior: 'smooth'
+  });
+}
+
+function updateSlideVisibility() {
   const slides = carouselTrack.querySelectorAll('.carousel-slide');
   if (slides.length === 0) return;
-
-  slides.forEach((s, i) => {
-    s.classList.remove('active', 'side', 'side-left', 'side-right');
-    if (i === index) {
-      s.classList.add('active');
-    } else if (i < index) {
-      s.classList.add('side', 'side-left');
-    } else {
-      s.classList.add('side', 'side-right');
+  
+  const trackCenter = carouselTrack.scrollLeft + (carouselTrack.offsetWidth / 2);
+  
+  slides.forEach((slide, i) => {
+    const slideCenter = slide.offsetLeft + (slide.offsetWidth / 2);
+    const distance = Math.abs(trackCenter - slideCenter);
+    
+    slide.classList.remove('active');
+    
+    if (i === carouselIndex) {
+      slide.classList.add('active');
     }
   });
-
+  
+  // Обновляем точки
   const dots = carouselDots.querySelectorAll('.carousel-dot');
-  dots.forEach((d, i) => {
-    d.classList.toggle('active', i === index);
-  });
-
-  const trackWidth = carouselTrack.offsetWidth;
-  const slideWidth = slides[0].offsetWidth;
-  const gap = 16;
-  const scrollPos = index * (slideWidth + gap) - (trackWidth - slideWidth) / 2;
-
-  carouselTrack.scrollTo({
-    left: Math.max(0, scrollPos),
-    behavior: 'smooth'
+  dots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === carouselIndex);
   });
 }
 
 function nextSlide() {
   carouselIndex = (carouselIndex + 1) % games.length;
-  scrollToSlide(carouselIndex);
+  scrollToActiveSlide();
+  setTimeout(updateSlideVisibility, 400);
 }
 
 function prevSlide() {
   carouselIndex = (carouselIndex - 1 + games.length) % games.length;
-  scrollToSlide(carouselIndex);
+  scrollToActiveSlide();
+  setTimeout(updateSlideVisibility, 400);
 }
 
 function startCarousel() {
@@ -515,6 +561,7 @@ function stopCarousel() {
   }
 }
 
+// Обработчики кнопок
 if (btnPrev) {
   btnPrev.addEventListener('click', () => {
     prevSlide();
@@ -529,19 +576,29 @@ if (btnNext) {
   });
 }
 
+// Обработчик точек
 if (carouselDots) {
   carouselDots.addEventListener('click', (e) => {
     const dot = e.target.closest('.carousel-dot');
     if (!dot) return;
     carouselIndex = Number(dot.dataset.index);
-    scrollToSlide(carouselIndex);
+    scrollToActiveSlide();
+    setTimeout(updateSlideVisibility, 400);
     startCarousel();
   });
 }
 
+// Пауза при наведении
 if (carouselTrack) {
   carouselTrack.addEventListener('mouseenter', stopCarousel);
   carouselTrack.addEventListener('mouseleave', startCarousel);
+}
+
+// Обновление видимости при прокрутке
+if (carouselTrack) {
+  carouselTrack.addEventListener('scroll', () => {
+    updateSlideVisibility();
+  });
 }
 
 // ===== СТАТИСТИКА =====
