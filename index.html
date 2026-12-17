@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🎮 Пиксельный штаб</title>
+  <title>Пиксельный штаб</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
   <div class="header-left">
-    <h1>🎮 Пиксельный штаб</h1>
+    <h1><span class="logo-icon">🎮</span> Пиксельный штаб</h1>
   </div>
   <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">🌙</button>
 </header>
@@ -24,6 +24,7 @@
     <button class="tab-btn" data-tab="wishlist">Список желаемого</button>
   </nav>
 
+  <!-- ВКЛАДКА: ДОБАВИТЬ ИГРУ -->
   <section id="view-add" class="tab-content active">
     <div class="add-section">
       <div class="add-container">
@@ -58,14 +59,30 @@
             <label for="input-review">Отзыв</label>
             <textarea id="input-review" rows="2"></textarea>
           </div>
+          <div class="form-group full-width">
+            <label for="input-image">Обложка игры (необязательно)</label>
+            <input type="file" id="input-image" accept="image/*">
+          </div>
           <div class="form-actions full-width">
             <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
           </div>
         </form>
       </div>
     </div>
+
+    <!-- Карусель игр -->
+    <div class="carousel-container">
+      <h3 class="carousel-title">Моя коллекция</h3>
+      <div class="carousel-wrapper">
+        <button class="carousel-btn carousel-prev" aria-label="Предыдущая игра">‹</button>
+        <div class="carousel-track" id="carousel-track"></div>
+        <button class="carousel-btn carousel-next" aria-label="Следующая игра">›</button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+    </div>
   </section>
 
+  <!-- ВКЛАДКА: БИБЛИОТЕКА -->
   <section id="view-library" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
@@ -80,7 +97,6 @@
           <option value="Simulation">Simulation</option>
           <option value="Puzzle">Puzzle</option>
         </select>
-
         <div class="range-group">
           <div class="range-label">
             Оценка: от <strong id="rating-min-val">1</strong> до <strong id="rating-max-val">10</strong>
@@ -90,7 +106,6 @@
             <input type="range" id="filter-rating-max" min="1" max="10" value="10">
           </div>
         </div>
-
         <label class="checkbox-label">
           <input type="checkbox" id="filter-fav">
           Только избранные ⭐
@@ -98,9 +113,10 @@
       </div>
     </div>
     <ul class="grid-list" id="list-library"></ul>
-    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет. Добавьте игру через вкладку «Добавить игру».</p>
+    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет.</p>
   </section>
 
+  <!-- ВКЛАДКА: СКИДКИ -->
   <section id="view-deals" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
@@ -126,6 +142,7 @@
     <ul class="grid-list deals-grid" id="list-deals"></ul>
   </section>
 
+  <!-- ВКЛАДКА: ЖЕЛАЕМОЕ -->
   <section id="view-wishlist" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
@@ -146,6 +163,7 @@
     <p id="empty-wish" class="empty-state">Список желаемого пуст.</p>
   </section>
 
+  <!-- Сайдбар -->
   <aside class="stats-sidebar">
     <div class="stat-card">
       <h3>Статистика</h3>
