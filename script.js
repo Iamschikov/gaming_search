@@ -21,6 +21,7 @@ const listWish = document.querySelector("#list-wishlist");
 const emptyMsg = document.querySelector("#empty-msg");
 const emptyWish = document.querySelector("#empty-wish");
 
+const searchInput = document.querySelector("#search-input");
 const filterGenre = document.querySelector("#filter-genre");
 const filterRatingMin = document.querySelector("#filter-rating-min");
 const filterRatingMax = document.querySelector("#filter-rating-max");
@@ -34,6 +35,7 @@ const form = document.querySelector("#main-add-form");
 const themeToggle = document.querySelector("#theme-toggle");
 const imageInput = document.querySelector("#input-image");
 const imagePreview = document.querySelector("#image-preview");
+const formErrorSummary = document.querySelector("#form-error-summary");
 
 const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
@@ -45,6 +47,7 @@ const carouselTrack = document.querySelector("#carousel-track");
 const carouselDots = document.querySelector("#carousel-dots");
 const btnPrev = document.querySelector(".carousel-prev");
 const btnNext = document.querySelector(".carousel-next");
+const timerBar = document.querySelector("#carousel-timer-bar");
 
 // ===== ТЕМА =====
 
@@ -106,16 +109,74 @@ if (imageInput) {
   });
 }
 
+// ===== ВАЛИДАЦИЯ ФОРМЫ =====
+
+function clearErrors() {
+  document.querySelectorAll(".input-error").forEach(el => el.classList.remove("input-error"));
+  document.querySelectorAll(".error-msg").forEach(el => {
+    el.textContent = "";
+    el.classList.remove("visible");
+  });
+  formErrorSummary.textContent = "";
+}
+
+function showFieldError(fieldId, message) {
+  const field = document.querySelector("#" + fieldId);
+  const errorEl = document.querySelector("#error-" + fieldId.replace("input-", ""));
+  if (field) field.classList.add("input-error");
+  if (errorEl) {
+    errorEl.textContent = message;
+    errorEl.classList.add("visible");
+  }
+}
+
 // ===== ФОРМА ДОБАВЛЕНИЯ =====
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  clearErrors();
 
   const titleInput = document.querySelector("#input-name");
-  const title = titleInput.value.trim();
+  const genreInput = document.querySelector("#input-genre");
+  const hoursInput = document.querySelector("#input-hours");
+  const scoreInput = document.querySelector("#input-score");
 
-  if (title.length === 0 || title.length > 35) {
-    alert("Название должно быть от 1 до 35 символов");
+  const title = titleInput.value.trim();
+  const genre = genreInput.value;
+  const hours = Number(hoursInput.value);
+  const score = Number(scoreInput.value);
+
+  let hasError = false;
+
+  // Проверка названия
+  if (title.length === 0) {
+    showFieldError("input-name", "Введите название игры");
+    hasError = true;
+  } else if (title.length > 35) {
+    showFieldError("input-name", "Максимум 35 символов");
+    hasError = true;
+  }
+
+  // Проверка жанра
+  if (!genre) {
+    showFieldError("input-genre", "Выберите жанр");
+    hasError = true;
+  }
+
+  // Проверка часов
+  if (isNaN(hours) || hours < 0) {
+    showFieldError("input-hours", "Укажите количество часов (0+)");
+    hasError = true;
+  }
+
+  // Проверка оценки
+  if (isNaN(score) || score < 1 || score > 10) {
+    showFieldError("input-score", "Оценка от 1 до 10");
+    hasError = true;
+  }
+
+  if (hasError) {
+    formErrorSummary.textContent = "Исправьте ошибки выше ↑";
     return;
   }
 
@@ -132,9 +193,9 @@ form.addEventListener("submit", async (e) => {
   const newGame = {
     id: Date.now().toString(),
     title: title,
-    genre: document.querySelector("#input-genre").value,
-    hours: Number(document.querySelector("#input-hours").value),
-    score: Number(document.querySelector("#input-score").value),
+    genre: genre,
+    hours: hours,
+    score: score,
     review: document.querySelector("#input-review").value.trim(),
     image: imageData,
     isFav: false
@@ -160,6 +221,12 @@ function readFileAsDataURL(file) {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+// ===== ПОИСК =====
+
+if (searchInput) {
+  searchInput.addEventListener("input", renderLibrary);
 }
 
 // ===== ФИЛЬТРЫ =====
@@ -306,14 +373,20 @@ async function loadDeals() {
 function renderLibrary() {
   listLib.innerHTML = "";
 
+  const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : "";
   const genreVal = filterGenre.value;
   const minScore = Number(filterRatingMin.value);
   const maxScore = Number(filterRatingMax.value);
   const favOnly = filterFav.checked;
 
   const filtered = games.filter(game => {
+    // Поиск по названию
+    if (searchTerm && !game.title.toLowerCase().includes(searchTerm)) return false;
+    // Жанр
     if (genreVal !== "all" && game.genre !== genreVal) return false;
+    // Оценка
     if (game.score < minScore || game.score > maxScore) return false;
+    // Избранное
     if (favOnly && !game.isFav) return false;
     return true;
   });
@@ -435,10 +508,11 @@ function renderWishlist() {
   });
 }
 
-// ===== КАРУСЕЛЬ ИГР (Барабан) =====
+// ===== КАРУСЕЛЬ ИГР =====
 
 let carouselIndex = 0;
 let carouselInterval = null;
+let timerAnimation = null;
 const CAROUSEL_INTERVAL_MS = 6500;
 
 function renderCarousel() {
@@ -449,11 +523,6 @@ function renderCarousel() {
     return;
   }
 
-  // Создаём массив индексов для бесконечной прокрутки
-  // Берём последние N игр, текущую и первые N игр
-  const total = games.length;
-  const visibleCount = Math.min(total, 5); // показываем до 5 слайдов одновременно
-  
   const slidesHtml = games.map((game, i) => {
     const bgContent = game.image
       ? `<img class="carousel-slide-bg" src="${game.image}" alt="${game.title}">`
@@ -478,17 +547,13 @@ function renderCarousel() {
 
   carouselTrack.innerHTML = slidesHtml;
 
-  // Точки
   const dotsHtml = games.map((_, i) =>
     `<button class="carousel-dot ${i === carouselIndex ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
   ).join('');
 
   carouselDots.innerHTML = dotsHtml;
   
-  // Прокручиваем к активному слайду
   scrollToActiveSlide();
-  
-  // Обновляем классы видимости
   updateSlideVisibility();
 }
 
@@ -497,10 +562,6 @@ function scrollToActiveSlide() {
   if (slides.length === 0 || !slides[carouselIndex]) return;
   
   const activeSlide = slides[carouselIndex];
-  const trackRect = carouselTrack.getBoundingClientRect();
-  const slideRect = activeSlide.getBoundingClientRect();
-  
-  // Центрируем активный слайд
   const scrollLeft = activeSlide.offsetLeft 
     - (carouselTrack.offsetWidth / 2) 
     + (activeSlide.offsetWidth / 2);
@@ -515,20 +576,13 @@ function updateSlideVisibility() {
   const slides = carouselTrack.querySelectorAll('.carousel-slide');
   if (slides.length === 0) return;
   
-  const trackCenter = carouselTrack.scrollLeft + (carouselTrack.offsetWidth / 2);
-  
   slides.forEach((slide, i) => {
-    const slideCenter = slide.offsetLeft + (slide.offsetWidth / 2);
-    const distance = Math.abs(trackCenter - slideCenter);
-    
     slide.classList.remove('active');
-    
     if (i === carouselIndex) {
       slide.classList.add('active');
     }
   });
   
-  // Обновляем точки
   const dots = carouselDots.querySelectorAll('.carousel-dot');
   dots.forEach((dot, i) => {
     dot.classList.toggle('active', i === carouselIndex);
@@ -539,17 +593,28 @@ function nextSlide() {
   carouselIndex = (carouselIndex + 1) % games.length;
   scrollToActiveSlide();
   setTimeout(updateSlideVisibility, 400);
+  resetTimer();
 }
 
 function prevSlide() {
   carouselIndex = (carouselIndex - 1 + games.length) % games.length;
   scrollToActiveSlide();
   setTimeout(updateSlideVisibility, 400);
+  resetTimer();
+}
+
+function resetTimer() {
+  // Перезапуск анимации таймера
+  timerBar.classList.remove('running');
+  // Force reflow
+  void timerBar.offsetWidth;
+  timerBar.classList.add('running');
 }
 
 function startCarousel() {
   stopCarousel();
   if (games.length > 1) {
+    resetTimer();
     carouselInterval = setInterval(nextSlide, CAROUSEL_INTERVAL_MS);
   }
 }
@@ -559,6 +624,7 @@ function stopCarousel() {
     clearInterval(carouselInterval);
     carouselInterval = null;
   }
+  timerBar.classList.remove('running');
 }
 
 // Обработчики кнопок
