@@ -81,8 +81,8 @@
       </div>
     </div>
 
-    <!-- Карусель игр -->
-    <div class="carousel-container">
+    <!-- Карусель игр (показывается только при 3+ играх с обложкой) -->
+    <div class="carousel-container hidden" id="carousel-container">
       <h3 class="carousel-title">Моя коллекция</h3>
       <div class="carousel-wrapper">
         <button class="carousel-btn carousel-prev" aria-label="Предыдущая игра">‹</button>
@@ -150,7 +150,6 @@
       <button type="button" class="btn-primary" id="btn-load-deals">Загрузить актуальные скидки</button>
     </div>
     <div class="deals-state" id="deals-state" data-state="idle">
-      <p class="state-idle">Нажмите кнопку для поиска предложений.</p>
       <p class="state-loading">Поиск лучших цен…</p>
       <p class="state-error">Ошибка сети. Показаны резервные данные.</p>
     </div>
