@@ -1,1076 +1,199 @@
-:root {
-  --bg: #f0f4f8;
-  --surface: #ffffff;
-  --ink: #1a202c;
-  --muted: #718096;
-  --border: #e2e8f0;
-  --accent: #4299e1;
-  --accent-hover: #3182ce;
-  --danger: #f56565;
-  --danger-bg: rgba(245, 101, 101, 0.08);
-  --success: #48bb78;
-  --radius: 8px;
-  --gap: 16px;
-  --shadow: 0 4px 6px rgba(0,0,0,0.07);
-  --transition: all 0.2s ease;
-  --header-height: 64px;
-  --tabs-height: 56px;
-}
-
-body.dark-theme {
-  --bg: #0f1419;
-  --surface: #1a202c;
-  --ink: #e2e8f0;
-  --muted: #a0aec0;
-  --border: #2d3748;
-  --accent: #63b3ed;
-  --accent-hover: #4299e1;
-  --danger: #fc8181;
-  --danger-bg: rgba(252, 129, 129, 0.1);
-  --shadow: 0 4px 6px rgba(0,0,0,0.3);
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background-color: var(--bg);
-  color: var(--ink);
-  line-height: 1.6;
-  transition: background-color 0.3s, color 0.3s;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-image:
-    linear-gradient(to bottom,
-      rgba(66, 153, 225, 0.15) 0%,
-      rgba(159, 122, 234, 0.1) 30%,
-      transparent 60%
-    ),
-    radial-gradient(circle at 20% 30%, rgba(66, 153, 225, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(159, 122, 234, 0.08) 0%, transparent 50%);
-  background-attachment: fixed;
-}
-
-body.dark-theme {
-  background-image:
-    linear-gradient(to bottom,
-      rgba(99, 179, 237, 0.1) 0%,
-      rgba(159, 122, 234, 0.08) 30%,
-      transparent 60%
-    ),
-    radial-gradient(circle at 20% 30%, rgba(99, 179, 237, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(159, 122, 234, 0.05) 0%, transparent 50%);
-}
-
-/* === ШАПКА — НЕПРОЗРАЧНАЯ === */
-.site-header {
-  background: var(--surface);
-  border-bottom: 2px solid var(--accent);
-  padding: 0 var(--gap);
-  height: var(--header-height);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  flex-shrink: 0;
-}
-
-body.dark-theme .site-header {
-  background: var(--surface);
-  border-bottom-color: var(--accent);
-}
-
-.site-header h1 {
-  font-size: 1.3rem;
-  margin: 0;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.logo-icon {
-  font-size: 1.5rem;
-  transform: translateY(-2px);
-  display: inline-block;
-}
-
-.site-header h1 span:last-child {
-  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.btn-icon {
-  background: none;
-  border: 2px solid var(--border);
-  font-size: 1.3rem;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  transition: var(--transition);
-  color: var(--ink);
-}
-.btn-icon:hover {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  transform: scale(1.1) rotate(15deg);
-  color: white;
-}
-
-/* === ВКЛАДКИ — СТИЛИЗОВАННЫЕ === */
-.tabs-nav {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.04) 100%);
-  border-bottom: 2px solid var(--accent);
-  padding: 10px var(--gap);
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  position: sticky;
-  top: var(--header-height);
-  z-index: 99;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-body.dark-theme .tabs-nav {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 179, 237, 0.06) 100%);
-}
-
-.tab-btn {
-  background: transparent;
-  border: 2px solid transparent;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--muted);
-  border-radius: var(--radius);
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.tab-btn::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 3px;
-  background: var(--accent);
-  transition: var(--transition);
-  transform: translateX(-50%);
-}
-
-.tab-btn:hover::before { width: 80%; }
-
-.tab-btn.active {
-  background: linear-gradient(135deg, var(--accent) 0%, #667eea 100%);
-  color: white;
-  border-color: var(--accent);
-  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
-}
-
-.tab-btn.active::before { width: 100%; }
-
-.tab-btn:hover:not(.active) {
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: translateY(-2px);
-}
-
-/* === ОСНОВНОЙ КОНТЕЙНЕР === */
-.main-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--gap);
-  display: grid;
-  grid-template-columns: 1fr 280px;
-  gap: var(--gap);
-  width: 100%;
-  flex: 1;
-}
-
-@media (max-width: 900px) {
-  .main-container {
-    grid-template-columns: 1fr;
-  }
-  .stats-sidebar {
-    grid-column: 1;
-    grid-row: auto;
-  }
-}
-
-.tab-content {
-  display: none;
-  grid-column: 1;
-  animation: fadeIn 0.3s ease;
-}
-.tab-content.active { display: block; }
-
-.stats-sidebar {
-  grid-column: 2;
-  grid-row: 1;
-  position: sticky;
-  top: calc(var(--header-height) + var(--tabs-height) + var(--gap));
-  height: fit-content;
-}
-
-/* === ФОРМА ДОБАВЛЕНИЯ === */
-.add-section {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
-  padding: var(--gap);
-  box-shadow: 0 8px 24px rgba(66, 153, 225, 0.15);
-  margin-bottom: var(--gap);
-}
-
-body.dark-theme .add-section {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 179, 237, 0.05) 100%);
-  box-shadow: 0 8px 24px rgba(99, 179, 237, 0.2);
-}
-
-.add-container h3 {
-  margin: 0 0 16px 0;
-  font-size: 1.1rem;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.game-form {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-@media (min-width: 700px) {
-  .game-form { grid-template-columns: 1fr 1fr; }
-}
-
-.full-width { grid-column: 1 / -1; }
-.form-actions { 
-  display: flex; 
-  justify-content: flex-end; 
-  align-items: center;
-  gap: 16px;
-}
-
-/* Поля ввода с ошибками */
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-select, input:not([type="file"]), textarea {
-  padding: 10px 14px;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.95rem;
-  width: 100%;
-  transition: var(--transition);
-}
-
-select:hover, input:hover, textarea:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
-}
-
-select:focus, input:focus, textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.2);
-}
-
-/* Ошибочное поле */
-select.input-error, input.input-error, textarea.input-error {
-  border-color: var(--danger);
-  background: var(--danger-bg);
-  box-shadow: 0 0 0 3px rgba(245, 101, 101, 0.1);
-}
-
-select.input-error:focus, input.input-error:focus, textarea.input-error:focus {
-  border-color: var(--danger);
-  box-shadow: 0 0 0 4px rgba(245, 101, 101, 0.15);
-}
-
-.error-msg {
-  font-size: 0.8rem;
-  color: var(--danger);
-  min-height: 0;
-  overflow: hidden;
-  transition: min-height 0.2s;
-}
-
-.error-msg.visible {
-  min-height: 1.2em;
-}
-
-.form-error-summary {
-  font-size: 0.85rem;
-  color: var(--danger);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* Красивое поле загрузки изображения */
-.file-upload-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 24px;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  cursor: pointer;
-  transition: var(--transition);
-  text-align: center;
-}
-
-.file-upload-label:hover {
-  border-color: var(--accent);
-  background: rgba(66, 153, 225, 0.05);
-}
-
-.file-upload-icon {
-  font-size: 2rem;
-}
-
-.file-upload-text {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.file-upload-hint {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.file-upload-preview {
-  margin-top: 12px;
-  width: 100%;
-  display: none;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--border);
-}
-
-.file-upload-preview img {
-  width: 100%;
-  max-height: 160px;
-  object-fit: contain;
-  display: block;
-  background: var(--bg);
-}
-
-.file-upload-preview.has-image {
-  display: block;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  white-space: nowrap;
-  padding: 8px 12px;
-  background: var(--bg);
-  border-radius: var(--radius);
-  border: 2px solid var(--border);
-  transition: var(--transition);
-}
-
-.checkbox-label:hover { border-color: var(--accent); }
-
-.checkbox-label input { width: 18px; height: 18px; accent-color: var(--accent); }
-
-/* === ПОИСК === */
-.search-box {
-  min-width: 200px;
-}
-
-.search-box input {
-  padding: 10px 14px;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.95rem;
-  width: 100%;
-  transition: var(--transition);
-}
-
-.search-box input:hover {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
-}
-
-.search-box input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.2);
-}
-
-/* === ПАНЕЛЬ ФИЛЬТРОВ === */
-.controls-panel {
-  background: var(--surface);
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: var(--gap);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  box-shadow: var(--shadow);
-}
-
-.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; flex: 1; }
-
-/* === КНОПКИ === */
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent) 0%, #667eea 100%);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-weight: 600;
-  transition: var(--transition);
-  white-space: nowrap;
-  font-family: inherit;
-  font-size: 0.95rem;
-  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(66, 153, 225, 0.4);
-}
-
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* === КАРТОЧКИ БИБЛИОТЕКИ === */
-.grid-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--gap);
-}
-
-.card {
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  position: relative;
-  transition: var(--transition);
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-
-.card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent), #9f7aea);
-  opacity: 0;
-  transition: var(--transition);
-}
-
-.card:hover {
-  transform: translateY(-4px) scale(1.02);
-  border-color: var(--accent);
-  box-shadow: 0 12px 24px rgba(66, 153, 225, 0.2);
-  z-index: 2;
-}
-
-.card:hover::before { opacity: 1; }
-
-.card-img {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-  border-radius: calc(var(--radius) - 4px);
-  margin-bottom: 12px;
-  background: var(--border);
-}
-
-.card h3 {
-  margin: 0 0 12px 0;
-  font-size: 1.1rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.card-meta {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: center;
-}
-
-.genre-tag {
-  background: linear-gradient(135deg, var(--accent) 0%, #667eea 100%);
-  color: white;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  box-shadow: 0 2px 4px rgba(66, 153, 225, 0.3);
-}
-
-.card-review {
-  font-size: 0.9rem;
-  font-style: italic;
-  color: var(--ink);
-  background: var(--bg);
-  padding: 10px;
-  border-radius: var(--radius);
-  margin-top: auto;
-  margin-bottom: 12px;
-  border-left: 3px solid var(--accent);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.card-review:hover { background: rgba(66, 153, 225, 0.08); }
-
-.card-review.expanded {
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
-
-.card-actions {
-  display: flex;
-  gap: 8px;
-  opacity: 0;
-  transition: opacity 0.2s;
-  margin-top: 12px;
-}
-
-.card:hover .card-actions { opacity: 1; }
-
-.btn-action {
-  flex: 1;
-  padding: 10px;
-  font-size: 0.8rem;
-  border: 2px solid var(--border);
-  background: var(--surface);
-  cursor: pointer;
-  border-radius: var(--radius);
-  transition: var(--transition);
-  color: var(--ink);
-  font-family: inherit;
-  font-weight: 600;
-}
-
-.btn-action:hover {
-  background: var(--bg);
-  border-color: var(--accent);
-  transform: scale(1.05);
-  color: var(--accent);
-}
-
-.btn-delete:hover {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: rgba(245, 101, 101, 0.05);
-}
-
-.is-fav .btn-fav {
-  color: var(--danger);
-  border-color: var(--danger);
-  background: rgba(245, 101, 101, 0.1);
-}
-
-/* === СКИДКИ И ЖЕЛАЕМОЕ === */
-.deals-grid .card img {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  border-radius: var(--radius);
-  margin-bottom: 12px;
-  background: var(--border);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
-
-.price-block {
-  margin-top: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: bold;
-  color: var(--success);
-  padding-top: 12px;
-  border-top: 2px dashed var(--border);
-  font-size: 1.1rem;
-}
-
-.btn-wish {
-  width: 100%;
-  margin-top: 12px;
-  padding: 10px;
-  background: transparent;
-  border: 2px solid var(--accent);
-  color: var(--accent);
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-weight: 600;
-  transition: var(--transition);
-  font-family: inherit;
-}
-
-.btn-wish:hover {
-  background: var(--accent);
-  color: white;
-  transform: scale(1.02);
-  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
-}
-
-.btn-wish.in-wish {
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);
-}
-
-.btn-wish.in-wish:hover {
-  background: var(--danger);
-  border-color: var(--danger);
-  box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
-}
-
-/* === САЙДБАР СТАТИСТИКИ === */
-.stat-card {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: var(--shadow);
-}
-
-body.dark-theme .stat-card {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 179, 237, 0.05) 100%);
-}
-
-.stat-card h3 {
-  margin: 0 0 16px 0;
-  font-size: 1.1rem;
-  color: var(--accent);
-  font-weight: 700;
-  border-bottom: 2px solid var(--border);
-  padding-bottom: 12px;
-}
-
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.95rem;
-}
-
-.stat-row:last-child { border-bottom: none; }
-
-.stat-row strong {
-  color: var(--accent);
-  font-size: 1.1rem;
-}
-
-/* === СОСТОЯНИЯ === */
-.empty-state {
-  text-align: center;
-  color: var(--muted);
-  padding: 60px 20px;
-  font-style: italic;
-  font-size: 1.1rem;
-  background: var(--surface);
-  border-radius: var(--radius);
-  border: 2px dashed var(--border);
-}
-
-.state-loading, .state-error, .state-idle {
-  display: none;
-  color: var(--muted);
-  font-style: italic;
-  padding: 12px;
-  margin: 0;
-  text-align: center;
-  background: var(--surface);
-  border-radius: var(--radius);
-  border: 2px dashed var(--border);
-  margin-bottom: var(--gap);
-}
-
-.deals-state[data-state="loading"] .state-loading { display: block; }
-.deals-state[data-state="error"] .state-error { display: block; }
-.deals-state[data-state="idle"] .state-idle { display: block; }
-
-/* === ПОЛЗУНКИ === */
-.range-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
-  background: var(--bg);
-  padding: 12px;
-  border-radius: var(--radius);
-  border: 2px solid var(--border);
-}
-
-.range-label {
-  font-size: 0.9rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.range-label strong {
-  color: var(--accent);
-  font-size: 1.1rem;
-}
-
-.range-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-input[type="range"] {
-  flex: 1;
-  padding: 0;
-  height: 8px;
-  -webkit-appearance: none;
-  appearance: none;
-  background: linear-gradient(90deg, var(--border), var(--accent));
-  border-radius: 4px;
-  outline: none;
-  cursor: pointer;
-  border: none;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(135deg, var(--accent), #667eea);
-  border-radius: 50%;
-  cursor: pointer;
-  transition: var(--transition);
-  box-shadow: 0 2px 6px rgba(66, 153, 225, 0.4);
-}
-
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.3);
-  box-shadow: 0 4px 12px rgba(66, 153, 225, 0.6);
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(135deg, var(--accent), #667eea);
-  border-radius: 50%;
-  cursor: pointer;
-  border: none;
-  box-shadow: 0 2px 6px rgba(66, 153, 225, 0.4);
-}
-
-/* === КАРУСЕЛЬ ИГР (ФИКСИРОВАННАЯ ШИРИНА, 3 ВИДИМЫХ) === */
-.carousel-container {
-  margin-top: var(--gap);
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--gap);
-  box-shadow: var(--shadow);
-  /* Фиксированная ширина карусели */
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-body.dark-theme .carousel-container {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 179, 237, 0.05) 100%);
-}
-
-.carousel-title {
-  margin: 0 0 16px 0;
-  font-size: 1.1rem;
-  color: var(--accent);
-  font-weight: 700;
-  text-align: center;
-}
-
-.carousel-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
-}
-
-.carousel-track {
-  flex: 1;
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 20px 0;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  /* Маска затухания по краям */
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 10%,
-    black 90%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 10%,
-    black 90%,
-    transparent 100%
-  );
-}
-
-.carousel-track::-webkit-scrollbar { display: none; }
-
-.carousel-slide {
-  min-width: 200px;
-  max-width: 200px;
-  height: 240px;
-  border-radius: var(--radius);
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  flex-shrink: 0;
-  border: 2px solid var(--border);
-  /* Боковые слайды — затемнены но видны */
-  opacity: 0.45;
-  transform: scale(0.82);
-  filter: brightness(0.6);
-}
-
-.carousel-slide.active {
-  opacity: 1;
-  transform: scale(1);
-  filter: brightness(1);
-  border-color: var(--accent);
-  box-shadow: 0 8px 32px rgba(66, 153, 225, 0.4);
-  z-index: 2;
-}
-
-.carousel-slide-bg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.carousel-slide-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3rem;
-  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
-  color: white;
-}
-
-.carousel-slide-info {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 14px;
-  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
-  color: white;
-  pointer-events: none;
-}
-
-.carousel-slide-name {
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin: 0 0 5px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.carousel-slide-meta {
-  display: flex;
-  gap: 8px;
-  font-size: 0.75rem;
-  opacity: 0.95;
-}
-
-.carousel-slide-genre {
-  background: rgba(66, 153, 225, 0.35);
-  padding: 2px 7px;
-  border-radius: 8px;
-  font-weight: 600;
-}
-
-.carousel-slide-score {
-  color: #ffd700;
-  font-weight: 700;
-}
-
-.carousel-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  z-index: 3;
-}
-
-.carousel-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-  transform: scale(1.1);
-}
-
-.carousel-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.carousel-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--border);
-  cursor: pointer;
-  transition: var(--transition);
-  border: none;
-  padding: 0;
-}
-
-.carousel-dot.active {
-  background: var(--accent);
-  transform: scale(1.3);
-}
-
-.carousel-dot:hover:not(.active) { background: var(--muted); }
-
-/* Таймер-полоска под каруселью */
-.carousel-timer-bar {
-  height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  margin-top: 10px;
-  overflow: hidden;
-  position: relative;
-}
-
-.carousel-timer-bar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--accent), #9f7aea);
-  border-radius: 2px;
-  transition: width 0.1s linear;
-}
-
-.carousel-timer-bar.running::after {
-  animation: timerFill 6.5s linear forwards;
-}
-
-@keyframes timerFill {
-  from { width: 0%; }
-  to { width: 100%; }
-}
-
-.carousel-empty {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--muted);
-  font-style: italic;
-  width: 100%;
-}
-
-/* === ФУТЕР === */
-.site-footer {
-  text-align: center;
-  padding: 24px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  border-top: 2px solid var(--border);
-  margin-top: auto;
-  background: var(--surface);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-body.dark-theme .site-footer {
-  background: var(--surface);
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пиксельный штаб</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left">
+    <h1><span class="logo-icon">🎮</span> Пиксельный штаб</h1>
+  </div>
+  <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">🌙</button>
+</header>
+
+<main class="main-container">
+
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="add">+ Добавить игру</button>
+    <button class="tab-btn" data-tab="library">Моя библиотека</button>
+    <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
+    <button class="tab-btn" data-tab="wishlist">Список желаемого</button>
+  </nav>
+
+  <!-- ВКЛАДКА: ДОБАВИТЬ ИГРУ -->
+  <section id="view-add" class="tab-content active">
+    <div class="add-section">
+      <div class="add-container">
+        <h3>Добавить игру в коллекцию</h3>
+        <form class="game-form" id="main-add-form" novalidate>
+          <div class="form-group">
+            <label for="input-name">Название игры</label>
+            <input type="text" id="input-name" maxlength="35" required>
+            <span class="error-msg" id="error-name"></span>
+          </div>
+          <div class="form-group">
+            <label for="input-genre">Жанр</label>
+            <select id="input-genre" required>
+              <option value="">Выберите жанр</option>
+              <option value="RPG">RPG</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Indie">Indie</option>
+              <option value="Shooter">Shooter</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Simulation">Simulation</option>
+              <option value="Puzzle">Puzzle</option>
+            </select>
+            <span class="error-msg" id="error-genre"></span>
+          </div>
+          <div class="form-group">
+            <label for="input-hours">Часы игры</label>
+            <input type="number" id="input-hours" min="0" required>
+            <span class="error-msg" id="error-hours"></span>
+          </div>
+          <div class="form-group">
+            <label for="input-score">Оценка (1-10)</label>
+            <input type="number" id="input-score" min="1" max="10" required>
+            <span class="error-msg" id="error-score"></span>
+          </div>
+          <div class="form-group full-width">
+            <label for="input-review">Отзыв</label>
+            <textarea id="input-review" rows="2"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label class="file-upload-label" for="input-image">
+              <span class="file-upload-icon">📷</span>
+              <span class="file-upload-text">Выбрать обложку игры</span>
+              <span class="file-upload-hint">(необязательно)</span>
+            </label>
+            <input type="file" id="input-image" accept="image/*" hidden>
+            <div class="file-upload-preview" id="image-preview"></div>
+          </div>
+          <div class="form-actions full-width">
+            <span class="form-error-summary" id="form-error-summary"></span>
+            <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Карусель игр (показывается только при 3+ играх с обложкой) -->
+    <div class="carousel-container hidden" id="carousel-container">
+      <h3 class="carousel-title">Моя коллекция</h3>
+      <div class="carousel-wrapper">
+        <button class="carousel-btn carousel-prev" aria-label="Предыдущая игра">‹</button>
+        <div class="carousel-track" id="carousel-track"></div>
+        <button class="carousel-btn carousel-next" aria-label="Следующая игра">›</button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+      <div class="carousel-timer-bar" id="carousel-timer-bar"></div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА: БИБЛИОТЕКА -->
+  <section id="view-library" class="tab-content">
+    <div class="controls-panel">
+      <div class="filters">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Поиск по названию..." maxlength="35">
+        </div>
+        <select id="filter-genre">
+          <option value="all">Все жанры</option>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
+        <div class="range-group">
+          <div class="range-label">
+            Оценка: от <strong id="rating-min-val">1</strong> до <strong id="rating-max-val">10</strong>
+          </div>
+          <div class="range-row">
+            <input type="range" id="filter-rating-min" min="1" max="10" value="1">
+            <input type="range" id="filter-rating-max" min="1" max="10" value="10">
+          </div>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="filter-fav">
+          Только избранные ⭐
+        </label>
+      </div>
+    </div>
+    <ul class="grid-list" id="list-library"></ul>
+    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет.</p>
+  </section>
+
+  <!-- ВКЛАДКА: СКИДКИ -->
+  <section id="view-deals" class="tab-content">
+    <div class="controls-panel">
+      <div class="filters">
+        <select id="filter-deals-genre">
+          <option value="all">Все жанры</option>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary" id="btn-load-deals">Загрузить актуальные скидки</button>
+    </div>
+    <div class="deals-state" id="deals-state" data-state="idle">
+      <p class="state-loading">Поиск лучших цен…</p>
+      <p class="state-error">Ошибка сети. Показаны резервные данные.</p>
+    </div>
+    <ul class="grid-list deals-grid" id="list-deals"></ul>
+  </section>
+
+  <!-- ВКЛАДКА: ЖЕЛАЕМОЕ -->
+  <section id="view-wishlist" class="tab-content">
+    <div class="controls-panel">
+      <div class="filters">
+        <select id="filter-wish-genre">
+          <option value="all">Все жанры</option>
+          <option value="RPG">RPG</option>
+          <option value="Action">Action</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Indie">Indie</option>
+          <option value="Shooter">Shooter</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
+          <option value="Puzzle">Puzzle</option>
+        </select>
+      </div>
+    </div>
+    <ul class="grid-list deals-grid" id="list-wishlist"></ul>
+    <p id="empty-wish" class="empty-state">Список желаемого пуст.</p>
+  </section>
+
+  <!-- Сайдбар -->
+  <aside class="stats-sidebar">
+    <div class="stat-card">
+      <h3>Статистика</h3>
+      <div class="stat-row"><span>Игр в базе:</span> <strong id="stat-count">0</strong></div>
+      <div class="stat-row"><span>Всего часов:</span> <strong id="stat-hours">0</strong></div>
+      <div class="stat-row"><span>Ср. рейтинг:</span> <strong id="stat-avg">0.0</strong></div>
+      <div class="stat-row"><span>В желаемом:</span> <strong id="stat-wish">0</strong></div>
+    </div>
+  </aside>
+
+</main>
+
+<footer class="site-footer">
+  <p>Артём Ямщиков © 2026 • Пиксельный штаб</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
