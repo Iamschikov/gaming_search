@@ -29,14 +29,16 @@
     <div class="add-section">
       <div class="add-container">
         <h3>Добавить игру в коллекцию</h3>
-        <form class="game-form" id="main-add-form">
+        <form class="game-form" id="main-add-form" novalidate>
           <div class="form-group">
             <label for="input-name">Название игры</label>
             <input type="text" id="input-name" maxlength="35" required>
+            <span class="error-msg" id="error-name"></span>
           </div>
           <div class="form-group">
             <label for="input-genre">Жанр</label>
             <select id="input-genre" required>
+              <option value="">Выберите жанр</option>
               <option value="RPG">RPG</option>
               <option value="Action">Action</option>
               <option value="Strategy">Strategy</option>
@@ -46,14 +48,17 @@
               <option value="Simulation">Simulation</option>
               <option value="Puzzle">Puzzle</option>
             </select>
+            <span class="error-msg" id="error-genre"></span>
           </div>
           <div class="form-group">
             <label for="input-hours">Часы игры</label>
             <input type="number" id="input-hours" min="0" required>
+            <span class="error-msg" id="error-hours"></span>
           </div>
           <div class="form-group">
             <label for="input-score">Оценка (1-10)</label>
             <input type="number" id="input-score" min="1" max="10" required>
+            <span class="error-msg" id="error-score"></span>
           </div>
           <div class="form-group full-width">
             <label for="input-review">Отзыв</label>
@@ -69,6 +74,7 @@
             <div class="file-upload-preview" id="image-preview"></div>
           </div>
           <div class="form-actions full-width">
+            <span class="form-error-summary" id="form-error-summary"></span>
             <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
           </div>
         </form>
@@ -84,6 +90,7 @@
         <button class="carousel-btn carousel-next" aria-label="Следующая игра">›</button>
       </div>
       <div class="carousel-dots" id="carousel-dots"></div>
+      <div class="carousel-timer-bar" id="carousel-timer-bar"></div>
     </div>
   </section>
 
@@ -91,6 +98,9 @@
   <section id="view-library" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Поиск по названию..." maxlength="35">
+        </div>
         <select id="filter-genre">
           <option value="all">Все жанры</option>
           <option value="RPG">RPG</option>
