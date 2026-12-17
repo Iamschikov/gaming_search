@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Пиксельный штаб</title>
+  <title>🎮 Пиксельный штаб</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,62 +11,73 @@
 <!-- Шапка -->
 <header class="site-header">
   <div class="header-left">
-    <h1>Пиксельный штаб</h1>
+    <h1>🎮 Пиксельный штаб</h1>
   </div>
   <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">🌙</button>
 </header>
 
-<!-- Форма добавления — сразу под шапкой -->
-<section class="add-section">
-  <div class="add-container">
-    <h3>Добавить игру в коллекцию</h3>
-    <form class="game-form" id="main-add-form">
-      <div class="form-group">
-        <label for="input-name">Название игры</label>
-        <input type="text" id="input-name" maxlength="35" required>
-      </div>
-      <div class="form-group">
-        <label for="input-genre">Жанр</label>
-        <select id="input-genre" required>
-          <option value="RPG">RPG</option>
-          <option value="Action">Action</option>
-          <option value="Strategy">Strategy</option>
-          <option value="Indie">Indie</option>
-          <option value="Shooter">Shooter</option>
-          <option value="Adventure">Adventure</option>
-          <option value="Simulation">Simulation</option>
-          <option value="Puzzle">Puzzle</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="input-hours">Часы игры</label>
-        <input type="number" id="input-hours" min="0" required>
-      </div>
-      <div class="form-group">
-        <label for="input-score">Оценка (1-10)</label>
-        <input type="number" id="input-score" min="1" max="10" required>
-      </div>
-      <div class="form-group full-width">
-        <label for="input-review">Отзыв</label>
-        <textarea id="input-review" rows="2"></textarea>
-      </div>
-      <div class="form-actions full-width">
-        <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
-      </div>
-    </form>
-  </div>
-</section>
-
-<!-- Табы — сразу под формой -->
-<nav class="tabs-nav">
-  <button class="tab-btn active" data-tab="library">Моя библиотека</button>
-  <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
-  <button class="tab-btn" data-tab="wishlist">Список желаемого <span class="badge" id="wishlist-count">0</span></button>
-</nav>
-
 <main class="main-container">
+  
+  <!-- Табы — сразу под шапкой -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="library">Моя библиотека</button>
+    <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
+    <button class="tab-btn" data-tab="wishlist">Список желаемого <span class="badge" id="wishlist-count">0</span></button>
+  </nav>
+
   <!-- Вкладка: БИБЛИОТЕКА -->
   <section id="view-library" class="tab-content active">
+    
+    <!-- Кнопка показать/скрыть форму -->
+    <div class="library-controls">
+      <button class="btn-primary" id="btn-toggle-form">+ Добавить игру</button>
+    </div>
+
+    <!-- Форма добавления (скрыта по умолчанию) -->
+    <div id="add-form-container" class="hidden">
+      <div class="add-section">
+        <div class="add-container">
+          <h3>Добавить игру в коллекцию</h3>
+          <form class="game-form" id="main-add-form">
+            <div class="form-group">
+              <label for="input-name">Название игры</label>
+              <input type="text" id="input-name" maxlength="35" required>
+            </div>
+            <div class="form-group">
+              <label for="input-genre">Жанр</label>
+              <select id="input-genre" required>
+                <option value="RPG">RPG</option>
+                <option value="Action">Action</option>
+                <option value="Strategy">Strategy</option>
+                <option value="Indie">Indie</option>
+                <option value="Shooter">Shooter</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Simulation">Simulation</option>
+                <option value="Puzzle">Puzzle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="input-hours">Часы игры</label>
+              <input type="number" id="input-hours" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="input-score">Оценка (1-10)</label>
+              <input type="number" id="input-score" min="1" max="10" required>
+            </div>
+            <div class="form-group full-width">
+              <label for="input-review">Отзыв</label>
+              <textarea id="input-review" rows="2"></textarea>
+            </div>
+            <div class="form-actions full-width">
+              <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
+              <button type="button" class="btn-secondary" id="btn-cancel-add">Отмена</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Фильтры библиотеки -->
     <div class="controls-panel">
       <div class="filters">
         <select id="filter-genre">
@@ -81,7 +92,6 @@
           <option value="Puzzle">Puzzle</option>
         </select>
 
-        <!-- Два ползунка для оценки -->
         <div class="range-group">
           <div class="range-label">
             Оценка: от <strong id="rating-min-val">1</strong> до <strong id="rating-max-val">10</strong>
@@ -98,8 +108,9 @@
         </label>
       </div>
     </div>
+
     <ul class="grid-list" id="list-library"></ul>
-    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет. Добавьте игру через форму выше.</p>
+    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет. Нажмите кнопку "+ Добавить игру" выше.</p>
   </section>
 
   <!-- Вкладка: СКИДКИ -->
@@ -159,10 +170,11 @@
       <div class="stat-row"><span>В желаемом:</span> <strong id="stat-wish">0</strong></div>
     </div>
   </aside>
+
 </main>
 
 <footer class="site-footer">
-  <p>Артём Ямщиков © 2026 &bull; Пиксельный штаб</p>
+  <p>Артём Ямщиков © 2026 • Пиксельный штаб</p>
 </footer>
 
 <script src="script.js"></script>
