@@ -119,7 +119,7 @@ body.dark-theme {
   color: white;
 }
 
-/* === ВКЛАДКИ — НЕПРОЗРАЧНЫЕ С КОНТУРОМ === */
+/* === ВКЛАДКИ — ОТЦЕНТРИРОВАНЫ ПО ФОРМЕ === */
 .tabs-nav {
   display: flex;
   gap: 10px;
@@ -134,6 +134,16 @@ body.dark-theme {
   background: transparent;
   border: none;
   box-shadow: none;
+  /* Сдвигаем влево, чтобы выровнять с формой */
+  padding-left: calc(var(--gap) + ((1100px - 800px) / 2));
+  padding-right: var(--gap);
+  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  .tabs-nav {
+    padding-left: var(--gap);
+  }
 }
 
 .tab-btn {
@@ -320,7 +330,7 @@ select.input-error, input.input-error, textarea.input-error {
   white-space: nowrap;
 }
 
-/* Кнопка загрузки — компактная */
+/* Кнопка загрузки — МАЛЕНЬКАЯ */
 .file-upload-compact {
   display: inline-flex;
   align-items: center;
@@ -335,6 +345,7 @@ select.input-error, input.input-error, textarea.input-error {
   font-size: 0.95rem;
   color: var(--muted);
   box-sizing: border-box;
+  width: auto;
 }
 
 .file-upload-compact:hover {
