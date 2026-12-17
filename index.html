@@ -15,16 +15,15 @@
   <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему">🌙</button>
 </header>
 
+<nav class="tabs-nav">
+  <button class="tab-btn active" data-tab="add">+ Добавить игру</button>
+  <button class="tab-btn" data-tab="library">Моя библиотека</button>
+  <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
+  <button class="tab-btn" data-tab="wishlist">Список желаемого</button>
+</nav>
+
 <main class="main-container">
 
-  <nav class="tabs-nav">
-    <button class="tab-btn active" data-tab="add">+ Добавить игру</button>
-    <button class="tab-btn" data-tab="library">Моя библиотека</button>
-    <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
-    <button class="tab-btn" data-tab="wishlist">Список желаемого</button>
-  </nav>
-
-  <!-- ВКЛАДКА: ДОБАВИТЬ ИГРУ -->
   <section id="view-add" class="tab-content active">
     <div class="add-section">
       <div class="add-container">
@@ -81,7 +80,6 @@
       </div>
     </div>
 
-    <!-- Карусель игр -->
     <div class="carousel-container hidden" id="carousel-container">
       <h3 class="carousel-title">Моя коллекция</h3>
       <div class="carousel-wrapper">
@@ -94,7 +92,6 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА: БИБЛИОТЕКА -->
   <section id="view-library" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
@@ -131,7 +128,6 @@
     <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет.</p>
   </section>
 
-  <!-- ВКЛАДКА: СКИДКИ -->
   <section id="view-deals" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
@@ -156,7 +152,6 @@
     <ul class="grid-list deals-grid" id="list-deals"></ul>
   </section>
 
-  <!-- ВКЛАДКА: ЖЕЛАЕМОЕ -->
   <section id="view-wishlist" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
@@ -177,7 +172,6 @@
     <p id="empty-wish" class="empty-state">Список желаемого пуст.</p>
   </section>
 
-  <!-- Сайдбар -->
   <aside class="stats-sidebar">
     <div class="stat-card">
       <h3>Статистика</h3>
