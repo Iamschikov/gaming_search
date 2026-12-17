@@ -7,6 +7,7 @@
   --accent: #4299e1;
   --accent-hover: #3182ce;
   --danger: #f56565;
+  --danger-bg: rgba(245, 101, 101, 0.08);
   --success: #48bb78;
   --radius: 8px;
   --gap: 16px;
@@ -24,6 +25,8 @@ body.dark-theme {
   --border: #2d3748;
   --accent: #63b3ed;
   --accent-hover: #4299e1;
+  --danger: #fc8181;
+  --danger-bg: rgba(252, 129, 129, 0.1);
   --shadow: 0 4px 6px rgba(0,0,0,0.3);
 }
 
@@ -61,9 +64,9 @@ body.dark-theme {
     radial-gradient(circle at 80% 70%, rgba(159, 122, 234, 0.05) 0%, transparent 50%);
 }
 
-/* === ШАПКА === */
+/* === ШАПКА — НЕПРОЗРАЧНАЯ === */
 .site-header {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.05) 100%);
+  background: var(--surface);
   border-bottom: 2px solid var(--accent);
   padding: 0 var(--gap);
   height: var(--header-height);
@@ -78,7 +81,8 @@ body.dark-theme {
 }
 
 body.dark-theme .site-header {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 179, 237, 0.08) 100%);
+  background: var(--surface);
+  border-bottom-color: var(--accent);
 }
 
 .site-header h1 {
@@ -121,10 +125,10 @@ body.dark-theme .site-header {
   color: white;
 }
 
-/* === ВКЛАДКИ === */
+/* === ВКЛАДКИ — СТИЛИЗОВАННЫЕ === */
 .tabs-nav {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.04) 100%);
+  border-bottom: 2px solid var(--accent);
   padding: 10px var(--gap);
   display: flex;
   gap: 8px;
@@ -132,7 +136,11 @@ body.dark-theme .site-header {
   position: sticky;
   top: var(--header-height);
   z-index: 99;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+body.dark-theme .tabs-nav {
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 179, 237, 0.06) 100%);
 }
 
 .tab-btn {
@@ -252,7 +260,19 @@ body.dark-theme .add-section {
 }
 
 .full-width { grid-column: 1 / -1; }
-.form-actions { display: flex; justify-content: flex-end; }
+.form-actions { 
+  display: flex; 
+  justify-content: flex-end; 
+  align-items: center;
+  gap: 16px;
+}
+
+/* Поля ввода с ошибками */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
 select, input:not([type="file"]), textarea {
   padding: 10px 14px;
@@ -275,6 +295,37 @@ select:focus, input:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.2);
+}
+
+/* Ошибочное поле */
+select.input-error, input.input-error, textarea.input-error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  box-shadow: 0 0 0 3px rgba(245, 101, 101, 0.1);
+}
+
+select.input-error:focus, input.input-error:focus, textarea.input-error:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px rgba(245, 101, 101, 0.15);
+}
+
+.error-msg {
+  font-size: 0.8rem;
+  color: var(--danger);
+  min-height: 0;
+  overflow: hidden;
+  transition: min-height 0.2s;
+}
+
+.error-msg.visible {
+  min-height: 1.2em;
+}
+
+.form-error-summary {
+  font-size: 0.85rem;
+  color: var(--danger);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Красивое поле загрузки изображения */
@@ -315,17 +366,18 @@ select:focus, input:focus, textarea:focus {
 .file-upload-preview {
   margin-top: 12px;
   width: 100%;
-  max-height: 120px;
-  overflow: hidden;
-  border-radius: var(--radius);
   display: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--border);
 }
 
 .file-upload-preview img {
   width: 100%;
-  height: 120px;
-  object-fit: cover;
-  border-radius: var(--radius);
+  max-height: 160px;
+  object-fit: contain;
+  display: block;
+  background: var(--bg);
 }
 
 .file-upload-preview.has-image {
@@ -349,6 +401,51 @@ select:focus, input:focus, textarea:focus {
 .checkbox-label:hover { border-color: var(--accent); }
 
 .checkbox-label input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* === ПОИСК === */
+.search-box {
+  min-width: 200px;
+}
+
+.search-box input {
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95rem;
+  width: 100%;
+  transition: var(--transition);
+}
+
+.search-box input:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.2);
+}
+
+/* === ПАНЕЛЬ ФИЛЬТРОВ === */
+.controls-panel {
+  background: var(--surface);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: var(--gap);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+
+.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; flex: 1; }
 
 /* === КНОПКИ === */
 .btn-primary {
@@ -723,7 +820,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 2px 6px rgba(66, 153, 225, 0.4);
 }
 
-/* === КАРУСЕЛЬ ИГР (Барабан) === */
+/* === КАРУСЕЛЬ ИГР (ФИКСИРОВАННАЯ ШИРИНА, 3 ВИДИМЫХ) === */
 .carousel-container {
   margin-top: var(--gap);
   background: linear-gradient(135deg, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
@@ -731,6 +828,10 @@ input[type="range"]::-moz-range-thumb {
   border-radius: var(--radius);
   padding: var(--gap);
   box-shadow: var(--shadow);
+  /* Фиксированная ширина карусели */
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 body.dark-theme .carousel-container {
@@ -742,38 +843,39 @@ body.dark-theme .carousel-container {
   font-size: 1.1rem;
   color: var(--accent);
   font-weight: 700;
+  text-align: center;
 }
 
 .carousel-wrapper {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   position: relative;
 }
 
 .carousel-track {
   flex: 1;
   display: flex;
-  gap: 20px;
+  gap: 16px;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 20px 0;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* Маска для плавного затухания по краям */
+  /* Маска затухания по краям */
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    black 15%,
-    black 85%,
+    black 10%,
+    black 90%,
     transparent 100%
   );
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    black 15%,
-    black 85%,
+    black 10%,
+    black 90%,
     transparent 100%
   );
 }
@@ -781,20 +883,20 @@ body.dark-theme .carousel-container {
 .carousel-track::-webkit-scrollbar { display: none; }
 
 .carousel-slide {
-  min-width: 280px;
-  max-width: 280px;
-  height: 220px;
+  min-width: 200px;
+  max-width: 200px;
+  height: 240px;
   border-radius: var(--radius);
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   flex-shrink: 0;
   border: 2px solid var(--border);
-  /* Уменьшенная прозрачность для боковых */
-  opacity: 0.5;
-  transform: scale(0.85);
-  filter: brightness(0.7);
+  /* Боковые слайды — затемнены но видны */
+  opacity: 0.45;
+  transform: scale(0.82);
+  filter: brightness(0.6);
 }
 
 .carousel-slide.active {
@@ -829,16 +931,16 @@ body.dark-theme .carousel-container {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 16px;
-  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+  padding: 14px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
   color: white;
   pointer-events: none;
 }
 
 .carousel-slide-name {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  margin: 0 0 6px 0;
+  margin: 0 0 5px 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -846,14 +948,14 @@ body.dark-theme .carousel-container {
 
 .carousel-slide-meta {
   display: flex;
-  gap: 10px;
-  font-size: 0.8rem;
+  gap: 8px;
+  font-size: 0.75rem;
   opacity: 0.95;
 }
 
 .carousel-slide-genre {
   background: rgba(66, 153, 225, 0.35);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 8px;
   font-weight: 600;
 }
@@ -864,13 +966,13 @@ body.dark-theme .carousel-container {
 }
 
 .carousel-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 2px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   cursor: pointer;
   transition: var(--transition);
   display: flex;
@@ -912,6 +1014,37 @@ body.dark-theme .carousel-container {
 
 .carousel-dot:hover:not(.active) { background: var(--muted); }
 
+/* Таймер-полоска под каруселью */
+.carousel-timer-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.carousel-timer-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), #9f7aea);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+.carousel-timer-bar.running::after {
+  animation: timerFill 6.5s linear forwards;
+}
+
+@keyframes timerFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
 .carousel-empty {
   text-align: center;
   padding: 40px 20px;
@@ -928,13 +1061,13 @@ body.dark-theme .carousel-container {
   font-size: 0.9rem;
   border-top: 2px solid var(--border);
   margin-top: auto;
-  background: linear-gradient(to top, var(--surface) 0%, rgba(66, 153, 225, 0.03) 100%);
+  background: var(--surface);
   font-weight: 500;
   flex-shrink: 0;
 }
 
 body.dark-theme .site-footer {
-  background: linear-gradient(to top, var(--surface) 0%, rgba(99, 179, 237, 0.05) 100%);
+  background: var(--surface);
 }
 
 @keyframes fadeIn {
