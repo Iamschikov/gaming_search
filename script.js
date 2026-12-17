@@ -36,13 +36,13 @@ const themeToggle = document.querySelector("#theme-toggle");
 const imageInput = document.querySelector("#input-image");
 const imagePreview = document.querySelector("#image-preview");
 const formErrorSummary = document.querySelector("#form-error-summary");
+const carouselContainer = document.querySelector("#carousel-container");
 
 const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
 const statAvg = document.querySelector("#stat-avg");
 const statWish = document.querySelector("#stat-wish");
 
-// Карусель
 const carouselTrack = document.querySelector("#carousel-track");
 const carouselDots = document.querySelector("#carousel-dots");
 const btnPrev = document.querySelector(".carousel-prev");
@@ -122,7 +122,8 @@ function clearErrors() {
 
 function showFieldError(fieldId, message) {
   const field = document.querySelector("#" + fieldId);
-  const errorEl = document.querySelector("#error-" + fieldId.replace("input-", ""));
+  const errorId = "error-" + fieldId.replace("input-", "");
+  const errorEl = document.querySelector("#" + errorId);
   if (field) field.classList.add("input-error");
   if (errorEl) {
     errorEl.textContent = message;
@@ -148,7 +149,6 @@ form.addEventListener("submit", async (e) => {
 
   let hasError = false;
 
-  // Проверка названия
   if (title.length === 0) {
     showFieldError("input-name", "Введите название игры");
     hasError = true;
@@ -157,19 +157,16 @@ form.addEventListener("submit", async (e) => {
     hasError = true;
   }
 
-  // Проверка жанра
   if (!genre) {
     showFieldError("input-genre", "Выберите жанр");
     hasError = true;
   }
 
-  // Проверка часов
   if (isNaN(hours) || hours < 0) {
     showFieldError("input-hours", "Укажите количество часов (0+)");
     hasError = true;
   }
 
-  // Проверка оценки
   if (isNaN(score) || score < 1 || score > 10) {
     showFieldError("input-score", "Оценка от 1 до 10");
     hasError = true;
@@ -180,7 +177,6 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  // Читаем изображение
   let imageData = null;
   if (imageInput.files && imageInput.files[0]) {
     try {
@@ -380,13 +376,9 @@ function renderLibrary() {
   const favOnly = filterFav.checked;
 
   const filtered = games.filter(game => {
-    // Поиск по названию
     if (searchTerm && !game.title.toLowerCase().includes(searchTerm)) return false;
-    // Жанр
     if (genreVal !== "all" && game.genre !== genreVal) return false;
-    // Оценка
     if (game.score < minScore || game.score > maxScore) return false;
-    // Избранное
     if (favOnly && !game.isFav) return false;
     return true;
   });
@@ -508,31 +500,47 @@ function renderWishlist() {
   });
 }
 
-// ===== КАРУСЕЛЬ ИГР =====
+// ===== КАРУСЕЛЬ (3 слайда, циклическое перелистывание) =====
 
 let carouselIndex = 0;
 let carouselInterval = null;
-let timerAnimation = null;
 const CAROUSEL_INTERVAL_MS = 6500;
 
+// Проверяем, есть ли хотя бы 3 игры с обложкой
+function hasEnoughGamesWithImages() {
+  const gamesWithImage = games.filter(g => g.image);
+  return gamesWithImage.length >= 3;
+}
+
 function renderCarousel() {
-  if (games.length === 0) {
-    carouselTrack.innerHTML = '<div class="carousel-empty">Добавьте игры, чтобы увидеть их здесь</div>';
-    carouselDots.innerHTML = '';
+  // Показываем карусель только если есть 3+ игры с обложкой
+  if (!hasEnoughGamesWithImages()) {
+    carouselContainer.classList.add("hidden");
     stopCarousel();
     return;
   }
+  
+  carouselContainer.classList.remove("hidden");
 
-  const slidesHtml = games.map((game, i) => {
-    const bgContent = game.image
-      ? `<img class="carousel-slide-bg" src="${game.image}" alt="${game.title}">`
-      : `<div class="carousel-slide-placeholder">🎮</div>`;
+  // Берём только игры с обложкой
+  const gamesWithImage = games.filter(g => g.image);
+  const n = gamesWithImage.length;
+  
+  // Гарантируем что индекс в пределах
+  if (carouselIndex >= n) carouselIndex = 0;
 
-    const isActive = i === carouselIndex;
+  // Создаём 3 слайда: предыдущий, текущий, следующий
+  const prevIndex = (carouselIndex - 1 + n) % n;
+  const nextIndex = (carouselIndex + 1) % n;
+  
+  const order = [prevIndex, carouselIndex, nextIndex];
+  const labels = ['side-left', 'active', 'side-right'];
 
+  const slidesHtml = order.map((gameIdx, pos) => {
+    const game = gamesWithImage[gameIdx];
     return `
-      <div class="carousel-slide ${isActive ? 'active' : ''}" data-index="${i}">
-        ${bgContent}
+      <div class="carousel-slide ${labels[pos]}" data-game-idx="${gameIdx}">
+        <img class="carousel-slide-bg" src="${game.image}" alt="${game.title}">
         <div class="carousel-slide-info">
           <h4 class="carousel-slide-name">${game.title}</h4>
           <div class="carousel-slide-meta">
@@ -547,73 +555,39 @@ function renderCarousel() {
 
   carouselTrack.innerHTML = slidesHtml;
 
-  const dotsHtml = games.map((_, i) =>
+  // Точки — по количеству игр с обложкой
+  const dotsHtml = gamesWithImage.map((_, i) =>
     `<button class="carousel-dot ${i === carouselIndex ? 'active' : ''}" data-index="${i}" aria-label="Перейти к игре ${i + 1}"></button>`
   ).join('');
 
   carouselDots.innerHTML = dotsHtml;
-  
-  scrollToActiveSlide();
-  updateSlideVisibility();
-}
-
-function scrollToActiveSlide() {
-  const slides = carouselTrack.querySelectorAll('.carousel-slide');
-  if (slides.length === 0 || !slides[carouselIndex]) return;
-  
-  const activeSlide = slides[carouselIndex];
-  const scrollLeft = activeSlide.offsetLeft 
-    - (carouselTrack.offsetWidth / 2) 
-    + (activeSlide.offsetWidth / 2);
-  
-  carouselTrack.scrollTo({
-    left: Math.max(0, scrollLeft),
-    behavior: 'smooth'
-  });
-}
-
-function updateSlideVisibility() {
-  const slides = carouselTrack.querySelectorAll('.carousel-slide');
-  if (slides.length === 0) return;
-  
-  slides.forEach((slide, i) => {
-    slide.classList.remove('active');
-    if (i === carouselIndex) {
-      slide.classList.add('active');
-    }
-  });
-  
-  const dots = carouselDots.querySelectorAll('.carousel-dot');
-  dots.forEach((dot, i) => {
-    dot.classList.toggle('active', i === carouselIndex);
-  });
 }
 
 function nextSlide() {
-  carouselIndex = (carouselIndex + 1) % games.length;
-  scrollToActiveSlide();
-  setTimeout(updateSlideVisibility, 400);
+  const gamesWithImage = games.filter(g => g.image);
+  if (gamesWithImage.length < 3) return;
+  carouselIndex = (carouselIndex + 1) % gamesWithImage.length;
+  renderCarousel();
   resetTimer();
 }
 
 function prevSlide() {
-  carouselIndex = (carouselIndex - 1 + games.length) % games.length;
-  scrollToActiveSlide();
-  setTimeout(updateSlideVisibility, 400);
+  const gamesWithImage = games.filter(g => g.image);
+  if (gamesWithImage.length < 3) return;
+  carouselIndex = (carouselIndex - 1 + gamesWithImage.length) % gamesWithImage.length;
+  renderCarousel();
   resetTimer();
 }
 
 function resetTimer() {
-  // Перезапуск анимации таймера
   timerBar.classList.remove('running');
-  // Force reflow
   void timerBar.offsetWidth;
   timerBar.classList.add('running');
 }
 
 function startCarousel() {
   stopCarousel();
-  if (games.length > 1) {
+  if (hasEnoughGamesWithImages()) {
     resetTimer();
     carouselInterval = setInterval(nextSlide, CAROUSEL_INTERVAL_MS);
   }
@@ -627,7 +601,6 @@ function stopCarousel() {
   timerBar.classList.remove('running');
 }
 
-// Обработчики кнопок
 if (btnPrev) {
   btnPrev.addEventListener('click', () => {
     prevSlide();
@@ -642,29 +615,19 @@ if (btnNext) {
   });
 }
 
-// Обработчик точек
 if (carouselDots) {
   carouselDots.addEventListener('click', (e) => {
     const dot = e.target.closest('.carousel-dot');
     if (!dot) return;
     carouselIndex = Number(dot.dataset.index);
-    scrollToActiveSlide();
-    setTimeout(updateSlideVisibility, 400);
+    renderCarousel();
     startCarousel();
   });
 }
 
-// Пауза при наведении
 if (carouselTrack) {
   carouselTrack.addEventListener('mouseenter', stopCarousel);
   carouselTrack.addEventListener('mouseleave', startCarousel);
-}
-
-// Обновление видимости при прокрутке
-if (carouselTrack) {
-  carouselTrack.addEventListener('scroll', () => {
-    updateSlideVisibility();
-  });
 }
 
 // ===== СТАТИСТИКА =====
