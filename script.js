@@ -1,5 +1,3 @@
-// ===== ДАННЫЕ =====
-
 let games = JSON.parse(localStorage.getItem("pixelGames")) || [];
 let wishlist = JSON.parse(localStorage.getItem("pixelWishlist")) || [];
 let deals = [];
@@ -14,8 +12,6 @@ function pickGenre(id) {
   }
   return GENRES[Math.abs(hash) % GENRES.length];
 }
-
-// ===== DOM =====
 
 const listLib = document.querySelector("#list-library");
 const listDeals = document.querySelector("#list-deals");
@@ -39,9 +35,6 @@ const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
 const statAvg = document.querySelector("#stat-avg");
 const statWish = document.querySelector("#stat-wish");
-const wishCountBadge = document.querySelector("#wishlist-count");
-
-// ===== ТЕМА =====
 
 function applyTheme() {
   const saved = localStorage.getItem("theme");
@@ -63,8 +56,6 @@ themeToggle.addEventListener("click", () => {
   localStorage.setItem("theme", isDark ? "dark" : "light");
 });
 
-// ===== ТАБЫ =====
-
 const tabs = document.querySelectorAll(".tab-btn");
 const views = {
   add: document.querySelector("#view-add"),
@@ -81,8 +72,6 @@ tabs.forEach(tab => {
     views[tab.dataset.tab].classList.add("active");
   });
 });
-
-// ===== ФОРМА ДОБАВЛЕНИЯ =====
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -114,8 +103,6 @@ form.addEventListener("submit", (e) => {
   titleInput.focus();
 });
 
-// ===== ФИЛЬТРЫ =====
-
 filterGenre.addEventListener("change", renderLibrary);
 
 filterRatingMin.addEventListener("input", () => {
@@ -137,8 +124,6 @@ filterRatingMax.addEventListener("input", () => {
 filterFav.addEventListener("change", renderLibrary);
 filterDealsGenre.addEventListener("change", renderDeals);
 filterWishGenre.addEventListener("change", renderWishlist);
-
-// ===== ДЕЙСТВИЯ В БИБЛИОТЕКЕ =====
 
 listLib.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -166,15 +151,11 @@ listLib.addEventListener("click", (e) => {
   }
 });
 
-// ===== ДЕЙСТВИЯ В СКИДКАХ =====
-
 listDeals.addEventListener("click", (e) => {
   const btn = e.target.closest(".btn-wish");
   if (!btn) return;
   toggleWishlist(btn.dataset.id);
 });
-
-// ===== ДЕЙСТВИЯ В ЖЕЛАЕМОМ =====
 
 listWish.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -202,8 +183,6 @@ function toggleWishlist(id) {
   renderDeals();
   updateStats();
 }
-
-// ===== ЗАГРУЗКА СКИДОК =====
 
 document.querySelector("#btn-load-deals").addEventListener("click", loadDeals);
 
@@ -251,8 +230,6 @@ async function loadDeals() {
   }
 }
 
-// ===== ОТРИСОВКА БИБЛИОТЕКИ =====
-
 function renderLibrary() {
   listLib.innerHTML = "";
 
@@ -283,7 +260,7 @@ function renderLibrary() {
     safeTitle.textContent = game.title;
 
     const safeReview = game.review
-      ? `<div class="card-review" title="Нажми, чтобы раскрыть">"${game.review}"</div>`
+      ? `<div class="card-review">"${game.review}"</div>`
       : "";
 
     li.innerHTML = `
@@ -312,8 +289,6 @@ function renderLibrary() {
     listLib.appendChild(li);
   });
 }
-
-// ===== ОТРИСОВКА СКИДОК =====
 
 function renderDeals() {
   listDeals.innerHTML = "";
@@ -344,8 +319,6 @@ function renderDeals() {
     listDeals.appendChild(li);
   });
 }
-
-// ===== ОТРИСОВКА ЖЕЛАЕМОГО =====
 
 function renderWishlist() {
   listWish.innerHTML = "";
@@ -380,8 +353,6 @@ function renderWishlist() {
   });
 }
 
-// ===== СТАТИСТИКА =====
-
 function updateStats() {
   statCount.textContent = games.length;
   const totalHours = games.reduce((s, g) => s + g.hours, 0);
@@ -390,15 +361,10 @@ function updateStats() {
     ? (games.reduce((s, g) => s + g.score, 0) / games.length).toFixed(1)
     : "0.0";
   statWish.textContent = wishlist.length;
-  wishCountBadge.textContent = wishlist.length;
 }
-
-// ===== СОХРАНЕНИЕ =====
 
 function saveGames() { localStorage.setItem("pixelGames", JSON.stringify(games)); }
 function saveWishlist() { localStorage.setItem("pixelWishlist", JSON.stringify(wishlist)); }
-
-// ===== СТАРТ =====
 
 renderLibrary();
 renderWishlist();
