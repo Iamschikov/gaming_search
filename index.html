@@ -8,7 +8,6 @@
 </head>
 <body>
 
-<!-- Шапка -->
 <header class="site-header">
   <div class="header-left">
     <h1>🎮 Пиксельный штаб</h1>
@@ -17,67 +16,60 @@
 </header>
 
 <main class="main-container">
-  
-  <!-- Табы — сразу под шапкой -->
+
+  <!-- Табы сразу под шапкой -->
   <nav class="tabs-nav">
-    <button class="tab-btn active" data-tab="library">Моя библиотека</button>
+    <button class="tab-btn active" data-tab="add">+ Добавить игру</button>
+    <button class="tab-btn" data-tab="library">Моя библиотека</button>
     <button class="tab-btn" data-tab="deals">Скидки магазинов</button>
     <button class="tab-btn" data-tab="wishlist">Список желаемого <span class="badge" id="wishlist-count">0</span></button>
   </nav>
 
-  <!-- Вкладка: БИБЛИОТЕКА -->
-  <section id="view-library" class="tab-content active">
-    
-    <!-- Кнопка показать/скрыть форму -->
-    <div class="library-controls">
-      <button class="btn-primary" id="btn-toggle-form">+ Добавить игру</button>
-    </div>
-
-    <!-- Форма добавления (скрыта по умолчанию) -->
-    <div id="add-form-container" class="hidden">
-      <div class="add-section">
-        <div class="add-container">
-          <h3>Добавить игру в коллекцию</h3>
-          <form class="game-form" id="main-add-form">
-            <div class="form-group">
-              <label for="input-name">Название игры</label>
-              <input type="text" id="input-name" maxlength="35" required>
-            </div>
-            <div class="form-group">
-              <label for="input-genre">Жанр</label>
-              <select id="input-genre" required>
-                <option value="RPG">RPG</option>
-                <option value="Action">Action</option>
-                <option value="Strategy">Strategy</option>
-                <option value="Indie">Indie</option>
-                <option value="Shooter">Shooter</option>
-                <option value="Adventure">Adventure</option>
-                <option value="Simulation">Simulation</option>
-                <option value="Puzzle">Puzzle</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="input-hours">Часы игры</label>
-              <input type="number" id="input-hours" min="0" required>
-            </div>
-            <div class="form-group">
-              <label for="input-score">Оценка (1-10)</label>
-              <input type="number" id="input-score" min="1" max="10" required>
-            </div>
-            <div class="form-group full-width">
-              <label for="input-review">Отзыв</label>
-              <textarea id="input-review" rows="2"></textarea>
-            </div>
-            <div class="form-actions full-width">
-              <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
-              <button type="button" class="btn-secondary" id="btn-cancel-add">Отмена</button>
-            </div>
-          </form>
-        </div>
+  <!-- Вкладка: ДОБАВИТЬ ИГРУ -->
+  <section id="view-add" class="tab-content active">
+    <div class="add-section">
+      <div class="add-container">
+        <h3>Добавить игру в коллекцию</h3>
+        <form class="game-form" id="main-add-form">
+          <div class="form-group">
+            <label for="input-name">Название игры</label>
+            <input type="text" id="input-name" maxlength="35" required>
+          </div>
+          <div class="form-group">
+            <label for="input-genre">Жанр</label>
+            <select id="input-genre" required>
+              <option value="RPG">RPG</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Indie">Indie</option>
+              <option value="Shooter">Shooter</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Simulation">Simulation</option>
+              <option value="Puzzle">Puzzle</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="input-hours">Часы игры</label>
+            <input type="number" id="input-hours" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="input-score">Оценка (1-10)</label>
+            <input type="number" id="input-score" min="1" max="10" required>
+          </div>
+          <div class="form-group full-width">
+            <label for="input-review">Отзыв</label>
+            <textarea id="input-review" rows="2"></textarea>
+          </div>
+          <div class="form-actions full-width">
+            <button type="submit" class="btn-primary">Сохранить в библиотеку</button>
+          </div>
+        </form>
       </div>
     </div>
+  </section>
 
-    <!-- Фильтры библиотеки -->
+  <!-- Вкладка: БИБЛИОТЕКА -->
+  <section id="view-library" class="tab-content">
     <div class="controls-panel">
       <div class="filters">
         <select id="filter-genre">
@@ -108,9 +100,8 @@
         </label>
       </div>
     </div>
-
     <ul class="grid-list" id="list-library"></ul>
-    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет. Нажмите кнопку "+ Добавить игру" выше.</p>
+    <p id="empty-msg" class="empty-state">В библиотеке пока ничего нет. Добавьте игру через вкладку «Добавить игру».</p>
   </section>
 
   <!-- Вкладка: СКИДКИ -->
@@ -160,7 +151,7 @@
     <p id="empty-wish" class="empty-state">Список желаемого пуст.</p>
   </section>
 
-  <!-- Сайдбар со статистикой -->
+  <!-- Сайдбар -->
   <aside class="stats-sidebar">
     <div class="stat-card">
       <h3>Статистика</h3>
