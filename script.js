@@ -37,6 +37,7 @@ const imageInput = document.querySelector("#input-image");
 const imagePreview = document.querySelector("#image-preview");
 const formErrorSummary = document.querySelector("#form-error-summary");
 const carouselContainer = document.querySelector("#carousel-container");
+const addSection = document.querySelector("#add-section");
 
 const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
@@ -99,11 +100,13 @@ if (imageInput) {
       reader.onload = (ev) => {
         imagePreview.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
         imagePreview.classList.add("has-image");
+        addSection.style.maxWidth = "900px";
       };
       reader.readAsDataURL(file);
     } else {
       imagePreview.innerHTML = "";
       imagePreview.classList.remove("has-image");
+      addSection.style.maxWidth = "800px";
     }
   });
 }
@@ -206,6 +209,7 @@ form.addEventListener("submit", async (e) => {
   form.reset();
   imagePreview.innerHTML = "";
   imagePreview.classList.remove("has-image");
+  addSection.style.maxWidth = "800px";
   titleInput.focus();
 });
 
