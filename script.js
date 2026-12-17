@@ -34,9 +34,6 @@ const filterWishGenre = document.querySelector("#filter-wish-genre");
 
 const form = document.querySelector("#main-add-form");
 const themeToggle = document.querySelector("#theme-toggle");
-const btnToggleForm = document.querySelector("#btn-toggle-form");
-const addFormContainer = document.querySelector("#add-form-container");
-const btnCancelAdd = document.querySelector("#btn-cancel-add");
 
 const statCount = document.querySelector("#stat-count");
 const statHours = document.querySelector("#stat-hours");
@@ -49,7 +46,6 @@ const wishCountBadge = document.querySelector("#wishlist-count");
 function applyTheme() {
   const saved = localStorage.getItem("theme");
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  
   if (saved === "dark" || (!saved && prefersDark)) {
     document.body.classList.add("dark-theme");
     themeToggle.textContent = "☀️";
@@ -71,6 +67,7 @@ themeToggle.addEventListener("click", () => {
 
 const tabs = document.querySelectorAll(".tab-btn");
 const views = {
+  add: document.querySelector("#view-add"),
   library: document.querySelector("#view-library"),
   deals: document.querySelector("#view-deals"),
   wishlist: document.querySelector("#view-wishlist")
@@ -82,35 +79,17 @@ tabs.forEach(tab => {
     Object.values(views).forEach(v => v.classList.remove("active"));
     tab.classList.add("active");
     views[tab.dataset.tab].classList.add("active");
-    
-    // Скрываем форму при переключении вкладок
-    addFormContainer.classList.add("hidden");
-    btnToggleForm.classList.remove("hidden");
   });
-});
-
-// ===== ПОКАЗАТЬ/СКРЫТЬ ФОРМУ =====
-
-btnToggleForm.addEventListener("click", () => {
-  addFormContainer.classList.remove("hidden");
-  btnToggleForm.classList.add("hidden");
-  document.querySelector("#input-name").focus();
-});
-
-btnCancelAdd.addEventListener("click", () => {
-  addFormContainer.classList.add("hidden");
-  btnToggleForm.classList.remove("hidden");
-  form.reset();
 });
 
 // ===== ФОРМА ДОБАВЛЕНИЯ =====
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  
+
   const titleInput = document.querySelector("#input-name");
   const title = titleInput.value.trim();
-  
+
   if (title.length === 0 || title.length > 35) {
     alert("Название должно быть от 1 до 35 символов");
     return;
@@ -130,10 +109,8 @@ form.addEventListener("submit", (e) => {
   saveGames();
   renderLibrary();
   updateStats();
-  
+
   form.reset();
-  addFormContainer.classList.add("hidden");
-  btnToggleForm.classList.remove("hidden");
   titleInput.focus();
 });
 
@@ -158,7 +135,6 @@ filterRatingMax.addEventListener("input", () => {
 });
 
 filterFav.addEventListener("change", renderLibrary);
-
 filterDealsGenre.addEventListener("change", renderDeals);
 filterWishGenre.addEventListener("change", renderWishlist);
 
@@ -169,7 +145,7 @@ listLib.addEventListener("click", (e) => {
   if (!btn) return;
   const card = btn.closest(".card");
   if (!card) return;
-  
+
   const id = card.dataset.id;
   const action = btn.dataset.action;
 
@@ -205,7 +181,7 @@ listWish.addEventListener("click", (e) => {
   if (!btn) return;
   const card = btn.closest(".card");
   if (!card) return;
-  
+
   wishlist = wishlist.filter(w => w.id !== card.dataset.id);
   saveWishlist();
   renderWishlist();
@@ -234,7 +210,7 @@ document.querySelector("#btn-load-deals").addEventListener("click", loadDeals);
 async function loadDeals() {
   const stateBox = document.querySelector("#deals-state");
   const btn = document.querySelector("#btn-load-deals");
-  
+
   btn.disabled = true;
   stateBox.dataset.state = "loading";
 
@@ -279,7 +255,7 @@ async function loadDeals() {
 
 function renderLibrary() {
   listLib.innerHTML = "";
-  
+
   const genreVal = filterGenre.value;
   const minScore = Number(filterRatingMin.value);
   const maxScore = Number(filterRatingMax.value);
@@ -302,12 +278,12 @@ function renderLibrary() {
     const li = document.createElement("li");
     li.className = "card" + (game.isFav ? " is-fav" : "");
     li.dataset.id = game.id;
-    
+
     const safeTitle = document.createElement("div");
     safeTitle.textContent = game.title;
-    
-    const safeReview = game.review 
-      ? `<div class="card-review" title="Нажми, чтобы раскрыть">"${game.review}"</div>` 
+
+    const safeReview = game.review
+      ? `<div class="card-review" title="Нажми, чтобы раскрыть">"${game.review}"</div>`
       : "";
 
     li.innerHTML = `
@@ -321,8 +297,19 @@ function renderLibrary() {
         <button class="btn-action btn-fav" data-action="fav">
           ${game.isFav ? "★ В избранном" : "☆ В избранное"}
         </button>
-        <button class="btn-action btn-delete" data-action="delete">🗑 Удалить
-        listLib.appendChild(li);
+        <button class="btn-action btn-delete" data-action="delete">🗑 Удалить</button>
+      </div>
+    `;
+
+    const reviewEl = li.querySelector(".card-review");
+    if (reviewEl) {
+      reviewEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        reviewEl.classList.toggle("expanded");
+      });
+    }
+
+    listLib.appendChild(li);
   });
 }
 
@@ -375,7 +362,7 @@ function renderWishlist() {
     const li = document.createElement("li");
     li.className = "card";
     li.dataset.id = deal.id;
-    
+
     li.innerHTML = `
       <img src="${deal.thumb}" alt="" loading="lazy">
       <h3 title="${deal.title}">${deal.title}</h3>
