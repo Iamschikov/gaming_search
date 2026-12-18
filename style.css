@@ -190,16 +190,6 @@ body.dark-theme {
   flex: 1;
 }
 
-@media (max-width: 900px) {
-  .main-container {
-    grid-template-columns: 1fr;
-  }
-  .stats-sidebar {
-    grid-column: 1;
-    grid-row: auto;
-  }
-}
-
 .tab-content {
   display: none;
   grid-column: 1;
@@ -959,4 +949,261 @@ input[type="range"]::-moz-range-thumb {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* === АДАПТИВ ДЛЯ ПЛАНШЕТОВ (до 900px) === */
+@media (max-width: 900px) {
+  .main-container {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .stats-sidebar {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+
+  .tabs-nav {
+    max-width: 100%;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    padding: 0 12px;
+    font-size: 0.82rem;
+    height: 38px;
+  }
+
+  .add-section {
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  .game-form {
+    grid-template-columns: 1fr;
+  }
+
+  .carousel-container {
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  .carousel-slide {
+    width: 140px;
+    height: 180px;
+  }
+
+  .carousel-slide.active {
+    width: 320px;
+    height: 200px;
+  }
+
+  .carousel-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.2rem;
+  }
+}
+
+/* === АДАПТИВ ДЛЯ ТЕЛЕФОНОВ (до 600px) === */
+@media (max-width: 600px) {
+  :root {
+    --gap: 10px;
+    --header-height: 56px;
+  }
+
+  body {
+    background-image: none;
+  }
+
+  .site-header {
+    padding: 0 10px;
+    height: 56px;
+  }
+
+  .site-header h1 {
+    font-size: 1.05rem;
+  }
+
+  .logo-icon {
+    font-size: 1.2rem;
+  }
+
+  .btn-icon {
+    padding: 6px 10px;
+    font-size: 1.1rem;
+  }
+
+  .tabs-nav {
+    top: 56px;
+    padding: 8px;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tabs-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    padding: 0 10px;
+    font-size: 0.75rem;
+    height: 36px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .main-container {
+    padding: 10px;
+  }
+
+  .add-section {
+    padding: 14px;
+  }
+
+  .add-container h3 {
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+
+  .game-form {
+    gap: 10px;
+  }
+
+  select, input:not([type="file"]), textarea {
+    padding: 8px 10px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .btn-primary {
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .file-upload-compact {
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .controls-panel {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box,
+  .range-group,
+  .checkbox-label {
+    width: 100%;
+  }
+
+  .range-group {
+    min-width: 100%;
+  }
+
+  .grid-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .card-img {
+    height: 140px;
+  }
+
+  .card-actions {
+    opacity: 1;
+  }
+
+  .carousel-container {
+    padding: 12px;
+  }
+
+  .carousel-title {
+    font-size: 1rem;
+  }
+
+  .carousel-track {
+    gap: 8px;
+  }
+
+  .carousel-slide {
+    width: 100px;
+    height: 140px;
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+
+  .carousel-slide.active {
+    width: 260px;
+    height: 180px;
+    transform: scale(1);
+  }
+
+  .carousel-slide-name {
+    font-size: 0.85rem;
+  }
+
+  .carousel-slide-meta {
+    font-size: 0.7rem;
+  }
+
+  .carousel-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 1.1rem;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-card h3 {
+    font-size: 1rem;
+  }
+
+  .stat-row {
+    padding: 8px 0;
+    font-size: 0.9rem;
+  }
+
+  .site-footer {
+    padding: 16px 10px;
+    font-size: 0.8rem;
+  }
+
+  .empty-state {
+    padding: 40px 16px;
+    font-size: 1rem;
+  }
+}
+
+/* === ОЧЕНЬ МАЛЕНЬКИЕ ЭКРАНЫ (до 380px) === */
+@media (max-width: 380px) {
+  .tab-btn {
+    font-size: 0.7rem;
+    padding: 0 8px;
+  }
+
+  .carousel-slide.active {
+    width: 220px;
+    height: 160px;
+  }
+
+  .carousel-slide {
+    width: 80px;
+    height: 120px;
+  }
 }
