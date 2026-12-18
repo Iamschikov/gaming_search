@@ -157,6 +157,9 @@ body.dark-theme {
   box-sizing: border-box;
   box-shadow: 0 2px 4px rgba(0,0,0,0.08);
   flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tab-btn:hover {
@@ -1055,6 +1058,11 @@ input[type="range"]::-moz-range-thumb {
     height: 36px;
     flex-shrink: 1;
     min-width: 0;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .main-container {
